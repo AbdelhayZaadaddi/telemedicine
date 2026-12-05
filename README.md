@@ -22,7 +22,7 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 - [x] Step 1 — PostgreSQL with Docker (schema + test data, port 5433)
 - [x] Step 2 — WildFly datasource `TelemedicineDS` + `persistence.xml`
 - [x] Step 3 — Créer les 6 énumérations Java
-- [ ] Step 4 — Entités Utilisateur / Patient / Medecin (héritage JOINED) + Specialite
+- [x] Step 4 — Entités Utilisateur / Patient / Medecin (héritage JOINED) + Specialite
 - [ ] Step 5 — Entités Disponibilite, RendezVous, SalleAttente
 - [ ] Step 6 — Entités DossierMedical, Consultation, DocumentMedical
 - [ ] Step 7 — Entités Medicament, Ordonnance, LigneOrdonnance
