@@ -24,8 +24,8 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 - [x] Step 3 — Créer les 6 énumérations Java
 - [x] Step 4 — Entités Utilisateur / Patient / Medecin (héritage JOINED) + Specialite
 - [x] Step 5 — Entités Disponibilite, RendezVous, SalleAttente
-- [ ] Step 6 — Entités DossierMedical, Consultation, DocumentMedical
-- [ ] Step 7 — Entités Medicament, Ordonnance, LigneOrdonnance
+- [x] Step 6 — Entités DossierMedical, Consultation, DocumentMedical
+- [x] Step 7 — Entités Medicament, Ordonnance, LigneOrdonnance
 - [ ] Step 8 — Repositories génériques + compteurs dans `/api/health`
 - [ ] Step 9 — Mise en page JSF commune (layout, menu latéral, pastilles de statut)
 - [ ] Step 10 — Close the phase (README setup section, Trello cards to "Terminé")
