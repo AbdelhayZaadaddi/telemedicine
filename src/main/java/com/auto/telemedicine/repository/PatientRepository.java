@@ -1,0 +1,15 @@
+package com.auto.telemedicine.repository;
+
+import com.auto.telemedicine.entity.Patient;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.transaction.Transactional;
+
+// @Transactional: WildFly opens and commits a transaction around each method
+@ApplicationScoped
+@Transactional
+public class PatientRepository extends GenericRepository<Patient, Long> {
+
+    public PatientRepository() {
+        super(Patient.class);
+    }
+}

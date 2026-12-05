@@ -1,20 +1,42 @@
 package com.auto.telemedicine.resource;
 
+import com.auto.telemedicine.repository.MedecinRepository;
+import com.auto.telemedicine.repository.PatientRepository;
+import com.auto.telemedicine.repository.RendezVousRepository;
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 
-// Simple endpoint to check that the application is running.
+// Checks that the application runs and can read the database.
 // URL: GET /telemedicine/api/health
+// Answer: {"status":"ok","patients":2,"medecins":2,"rendezVous":3}
 @Path("/health")
+@RequestScoped
 public class HealthResource {
+
+    @Inject
+    private PatientRepository patientRepository;
+
+    @Inject
+    private MedecinRepository medecinRepository;
+
+    @Inject
+    private RendezVousRepository rendezVousRepository;
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)
-    public Map<String, String> health() {
-        return Map.of("status", "ok");
+    public Map<String, Object> health() {
+        Map<String, Object> result = new LinkedHashMap<>(); // keeps the order of the keys
+        result.put("status", "ok");
+        result.put("patients", patientRepository.count());
+        result.put("medecins", medecinRepository.count());
+        result.put("rendezVous", rendezVousRepository.count());
+        return result;
     }
 }

@@ -6,7 +6,7 @@ The design in `conception/` (docx, SQL script, mockups PDF) is the source of tru
 
 | #  | Plan                                                       | Trello list                    | Status      |
 |----|------------------------------------------------------------|--------------------------------|-------------|
-| 01 | [Socle & modèle de données](01-socle-modele-de-donnees.md) | 1. Socle & modèle de données   | To do       |
+| 01 | [Socle & modèle de données](01-socle-modele-de-donnees.md) | 1. Socle & modèle de données   | Done        |
 | 02 | Sécurité & utilisateurs                                    | 2. Sécurité & utilisateurs     | Not written |
 | 03 | Module Rendez-vous                                         | 3. Module Rendez-vous          | Not written |
 | 04 | Module Salle d'attente                                     | 4. Module Salle d'attente      | Not written |

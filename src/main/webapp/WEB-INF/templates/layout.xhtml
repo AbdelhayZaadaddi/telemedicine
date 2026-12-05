@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!--
+    Common layout of every page: side menu on the left, content on the right.
+    A page uses it like this:
+        <ui:composition template="/WEB-INF/templates/layout.xhtml">
+            <ui:param name="activeMenu" value="rdv"/>          (menu item to highlight)
+            <ui:define name="title">Page title</ui:define>
+            <ui:define name="subtitle">Short description</ui:define>
+            <ui:define name="content">... page content ...</ui:define>
+        </ui:composition>
+-->
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:ui="jakarta.faces.facelets">
+
+<h:head>
+    <meta charset="UTF-8"/>
+    <!-- &#160; = a space that JSF does not remove -->
+    <title>TéléMed —&#160;<ui:insert name="title">Télémédecine</ui:insert></title>
+    <h:outputStylesheet library="css" name="app.css"/>
+</h:head>
+
+<h:body>
+    <div class="app">
+
+        <!-- Side menu -->
+        <aside class="sidebar">
+            <a class="logo" href="#{request.contextPath}/index.xhtml">
+                <span class="logo-icon">T</span>
+                <span class="logo-text">TéléMed</span>
+            </a>
+
+            <!-- The links will point to the real pages in the next plans -->
+            <nav class="menu">
+                <a href="#" class="#{activeMenu eq 'rdv' ? 'active' : ''}">Prendre rendez-vous</a>
+                <a href="#" class="#{activeMenu eq 'mesRdv' ? 'active' : ''}">Mes rendez-vous</a>
+                <a href="#" class="#{activeMenu eq 'attente' ? 'active' : ''}">Salle d'attente</a>
+                <a href="#" class="#{activeMenu eq 'dossier' ? 'active' : ''}">Mon dossier médical</a>
+                <a href="#" class="#{activeMenu eq 'ordonnances' ? 'active' : ''}">Mes ordonnances</a>
+            </nav>
+
+            <!-- Logged-in user (filled in plan 02: security) -->
+            <div class="user-box">
+                <span class="avatar">?</span>
+                <div>
+                    <div class="user-name">Invité</div>
+                    <div class="user-role">Non connecté</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Page content -->
+        <main class="content">
+            <h1><ui:insert name="title">Télémédecine</ui:insert></h1>
+            <p class="subtitle"><ui:insert name="subtitle"/></p>
+
+            <ui:insert name="content"/>
+        </main>
+
+    </div>
+</h:body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<!-- Home page: uses the common layout and shows the status badges -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:define name="title">Bienvenue</ui:define>
+    <ui:define name="subtitle">Plateforme de téléconsultation : rendez-vous, salle d'attente, dossier et ordonnances.</ui:define>
+
+    <ui:define name="content">
+
+        <div class="card">
+            <h2>Statuts d'un rendez-vous</h2>
+            <div class="badges">
+                <span class="badge badge-planifie">Planifié</span>
+                <span class="badge badge-confirme">Confirmé</span>
+                <span class="badge badge-en-cours">En cours</span>
+                <span class="badge badge-termine">Terminé</span>
+                <span class="badge badge-annule">Annulé</span>
+                <span class="badge badge-absent">Absent</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Statuts en salle d'attente</h2>
+            <div class="badges">
+                <span class="badge badge-en-attente">En attente</span>
+                <span class="badge badge-appele">Appelé</span>
+                <span class="badge badge-en-consultation">En consultation</span>
+                <span class="badge badge-termine">Terminé</span>
+                <span class="badge badge-abandon">Abandon</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Statuts d'une ordonnance</h2>
+            <div class="badges">
+                <span class="badge badge-emise">Émise</span>
+                <span class="badge badge-annulee">Annulée</span>
+            </div>
+        </div>
+
+    </ui:define>
+</ui:composition>
