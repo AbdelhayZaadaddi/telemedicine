@@ -23,7 +23,7 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 - [x] Step 2 — WildFly datasource `TelemedicineDS` + `persistence.xml`
 - [x] Step 3 — Créer les 6 énumérations Java
 - [x] Step 4 — Entités Utilisateur / Patient / Medecin (héritage JOINED) + Specialite
-- [ ] Step 5 — Entités Disponibilite, RendezVous, SalleAttente
+- [x] Step 5 — Entités Disponibilite, RendezVous, SalleAttente
 - [ ] Step 6 — Entités DossierMedical, Consultation, DocumentMedical
 - [ ] Step 7 — Entités Medicament, Ordonnance, LigneOrdonnance
 - [ ] Step 8 — Repositories génériques + compteurs dans `/api/health`
