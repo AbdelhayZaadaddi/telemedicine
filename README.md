@@ -21,7 +21,7 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 - [x] Step 0 — Clean the project for WildFly (pom, RestApplication, HealthResource, beans.xml)
 - [x] Step 1 — PostgreSQL with Docker (schema + test data, port 5433)
 - [x] Step 2 — WildFly datasource `TelemedicineDS` + `persistence.xml`
-- [ ] Step 3 — Créer les 6 énumérations Java
+- [x] Step 3 — Créer les 6 énumérations Java
 - [ ] Step 4 — Entités Utilisateur / Patient / Medecin (héritage JOINED) + Specialite
 - [ ] Step 5 — Entités Disponibilite, RendezVous, SalleAttente
 - [ ] Step 6 — Entités DossierMedical, Consultation, DocumentMedical
