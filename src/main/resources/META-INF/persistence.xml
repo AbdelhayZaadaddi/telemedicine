@@ -1,9 +1,23 @@
-<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <persistence xmlns="https://jakarta.ee/xml/ns/persistence"
              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd"
-             version="3.0">
-    <persistence-unit name="default">
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_1.xsd"
+             version="3.1">
 
+    <!-- JTA: WildFly manages the transactions (@Transactional) -->
+    <persistence-unit name="telemedicinePU" transaction-type="JTA">
+        <!-- Datasource created in WildFly by wildfly/setup-datasource.sh -->
+        <jta-data-source>java:jboss/datasources/TelemedicineDS</jta-data-source>
+        <!-- Find every @Entity class automatically -->
+        <exclude-unlisted-classes>false</exclude-unlisted-classes>
+
+        <properties>
+            <!-- The SQL script (db/telemedicine.sql) owns the tables:
+                 Hibernate only checks that the entities match them -->
+            <property name="hibernate.hbm2ddl.auto" value="validate"/>
+            <!-- Print the SQL queries in the WildFly log -->
+            <property name="hibernate.show_sql" value="true"/>
+            <property name="hibernate.format_sql" value="true"/>
+        </properties>
     </persistence-unit>
 </persistence>
