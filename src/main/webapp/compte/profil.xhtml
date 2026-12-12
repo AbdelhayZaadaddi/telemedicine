@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<!-- "Mon profil": for every logged-in user (folder /compte/* protected in web.xml) -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:param name="activeMenu" value="profil"/>
+    <ui:define name="title">Mon profil</ui:define>
+    <ui:define name="subtitle">Modifiez vos informations et votre mot de passe.</ui:define>
+
+    <ui:define name="content">
+
+        <!-- Green message after saving ("Vos informations ont été enregistrées.") -->
+        <h:messages globalOnly="true" styleClass="messages" infoClass="message-info" errorClass="message-error"/>
+
+        <div class="profile-grid">
+
+            <!-- ===== Form 1: information ===== -->
+            <div class="card">
+                <h2>Mes informations</h2>
+
+                <!-- Read-only: the email is the login, the role is given by the platform -->
+                <p class="read-only">
+                    <strong>Email :</strong> #{profilBean.utilisateur.email}<br/>
+                    <strong>Rôle :</strong> #{currentUser.roleLabel}
+                </p>
+
+                <h:form id="infosForm">
+                    <div class="form-grid">
+                        <div class="field">
+                            <h:outputLabel for="prenom" value="Prénom *"/>
+                            <h:inputText id="prenom" value="#{profilBean.prenom}"/>
+                            <h:message for="prenom" styleClass="field-error"/>
+                        </div>
+
+                        <div class="field">
+                            <h:outputLabel for="nom" value="Nom *"/>
+                            <h:inputText id="nom" value="#{profilBean.nom}"/>
+                            <h:message for="nom" styleClass="field-error"/>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <h:outputLabel for="telephone" value="Téléphone"/>
+                        <h:inputText id="telephone" value="#{profilBean.telephone}"/>
+                        <h:message for="telephone" styleClass="field-error"/>
+                    </div>
+
+                    <!-- Address: only patients have one -->
+                    <ui:fragment rendered="#{currentUser.patient}">
+                        <div class="form-grid">
+                            <div class="field">
+                                <h:outputLabel for="adresse" value="Adresse"/>
+                                <h:inputText id="adresse" value="#{profilBean.adresse}"/>
+                                <h:message for="adresse" styleClass="field-error"/>
+                            </div>
+
+                            <div class="field">
+                                <h:outputLabel for="ville" value="Ville"/>
+                                <h:inputText id="ville" value="#{profilBean.ville}"/>
+                                <h:message for="ville" styleClass="field-error"/>
+                            </div>
+                        </div>
+                    </ui:fragment>
+
+                    <!-- Fee and biography: only doctors (shown to patients when they choose a doctor) -->
+                    <ui:fragment rendered="#{currentUser.medecin}">
+                        <div class="field">
+                            <h:outputLabel for="tarif" value="Tarif de la consultation (MAD) *"/>
+                            <h:inputText id="tarif" value="#{profilBean.tarif}" required="true"
+                                         requiredMessage="Le tarif est obligatoire"
+                                         converterMessage="Tarif invalide (ex : 150.00)"/>
+                            <h:message for="tarif" styleClass="field-error"/>
+                        </div>
+
+                        <div class="field">
+                            <h:outputLabel for="biographie" value="Biographie"/>
+                            <h:inputTextarea id="biographie" value="#{profilBean.biographie}" rows="4"/>
+                            <h:message for="biographie" styleClass="field-error"/>
+                        </div>
+                    </ui:fragment>
+
+                    <h:commandButton id="submit" value="Enregistrer" action="#{profilBean.enregistrerInfos}"
+                                     styleClass="btn"/>
+                </h:form>
+            </div>
+
+            <!-- ===== Form 2: password ===== -->
+            <div class="card">
+                <h2>Changer mon mot de passe</h2>
+
+                <h:form id="motDePasseForm">
+                    <div class="field">
+                        <h:outputLabel for="ancien" value="Mot de passe actuel *"/>
+                        <h:inputSecret id="ancien" value="#{profilBean.ancienMotDePasse}"/>
+                        <h:message for="ancien" styleClass="field-error"/>
+                    </div>
+
+                    <div class="field">
+                        <h:outputLabel for="nouveau" value="Nouveau mot de passe * (8 caractères min.)"/>
+                        <h:inputSecret id="nouveau" value="#{profilBean.nouveauMotDePasse}"/>
+                        <h:message for="nouveau" styleClass="field-error"/>
+                    </div>
+
+                    <div class="field">
+                        <h:outputLabel for="confirmation" value="Confirmer le nouveau mot de passe *"/>
+                        <h:inputSecret id="confirmation" value="#{profilBean.confirmation}"/>
+                        <h:message for="confirmation" styleClass="field-error"/>
+                    </div>
+
+                    <h:commandButton id="submit" value="Changer le mot de passe"
+                                     action="#{profilBean.changerMotDePasse}" styleClass="btn"/>
+                </h:form>
+            </div>
+
+        </div>
+    </ui:define>
+</ui:composition>

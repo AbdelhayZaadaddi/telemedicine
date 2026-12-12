@@ -8,6 +8,7 @@ Modules: appointments, virtual waiting room, patient record, digital prescriptio
 - Design: [conception/](conception/)
 - Plans: [plans/](plans/)
 - Folder structure: [docs/project-structure.md](docs/project-structure.md)
+- Security and access rules: [docs/security.md](docs/security.md)
 - Trello board: <https://trello.com/b/0RcgxwON>
 
 ---
@@ -67,6 +68,7 @@ WILDFLY_HOME=~/Documents/servers/wildfly-42.0.0.Final ./wildfly/setup-security.s
 | <http://localhost:8080/telemedicine/> | Home page (JSF layout) |
 | <http://localhost:8080/telemedicine/login.xhtml> | Login page |
 | <http://localhost:8080/telemedicine/inscription.xhtml> | Patient sign-up |
+| <http://localhost:8080/telemedicine/compte/profil.xhtml> | Mon profil (logged in) |
 | <http://localhost:8080/telemedicine/api/health> | `{"status":"ok","patients":2,"medecins":2,"rendezVous":3}` |
 
 ### Test accounts
@@ -105,8 +107,8 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 
 - [x] Authentification Jakarta Security (rôles PATIENT, MEDECIN, ADMIN)
 - [x] Inscription patient (création automatique du dossier médical)
-- [ ] Contrôle d'accès aux données (chacun ne voit que ses données)
-- [ ] Écran Mon profil (modifier infos, changer mot de passe)
+- [x] Contrôle d'accès aux données (chacun ne voit que ses données)
+- [x] Écran Mon profil (modifier infos, changer mot de passe)
 
 ### 3. Module Rendez-vous
 

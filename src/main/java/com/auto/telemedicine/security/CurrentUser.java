@@ -1,4 +1,4 @@
-package com.auto.telemedicine.web;
+package com.auto.telemedicine.security;
 
 import com.auto.telemedicine.entity.Utilisateur;
 import com.auto.telemedicine.repository.UtilisateurRepository;
@@ -9,10 +9,16 @@ import jakarta.security.enterprise.SecurityContext;
 
 import java.security.Principal;
 
-// The logged-in user, for the pages: #{currentUser.loggedIn}, #{currentUser.nomComplet}...
+// The logged-in user. Used by:
+// - the pages:    #{currentUser.loggedIn}, #{currentUser.nomComplet}...
+// - the services: to know WHO is asking (see the access rule below)
+//
+// ACCESS RULE (each user only sees their own data):
+// a service never trusts a user id sent by the browser. It always uses
+// currentUser.getId(), which comes from Jakarta Security (the login).
 @Named("currentUser")
 @RequestScoped
-public class CurrentUserBean {
+public class CurrentUser {
 
     @Inject
     private SecurityContext securityContext;
@@ -46,6 +52,37 @@ public class CurrentUserBean {
         }
         return utilisateur;
     }
+
+    // Id of the logged-in user. Throws AccesRefuseException if nobody is logged in.
+    public Long getId() {
+        Utilisateur u = getUtilisateur();
+        if (u == null) {
+            throw new AccesRefuseException("Vous devez être connecté");
+        }
+        return u.getId();
+    }
+
+    // ----- Checks for the services: stop if the user does not have the right role -----
+
+    public void exigerPatient() {
+        if (!isPatient()) {
+            throw new AccesRefuseException("Réservé aux patients");
+        }
+    }
+
+    public void exigerMedecin() {
+        if (!isMedecin()) {
+            throw new AccesRefuseException("Réservé aux médecins");
+        }
+    }
+
+    public void exigerAdmin() {
+        if (!isAdmin()) {
+            throw new AccesRefuseException("Réservé à l'administrateur");
+        }
+    }
+
+    // ----- For the pages -----
 
     // "Yassine Idrissi"
     public String getNomComplet() {

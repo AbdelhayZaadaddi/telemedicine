@@ -56,7 +56,7 @@ telemedicine/
 | `service/`     | Business rules: checks and actions of the application. Calls the repositories.                          | `RendezVousService` (book a slot, cancel)    |
 | `resource/`    | REST endpoints under `/api/...` (JAX-RS). Receive the request, call a service, return JSON.             | `HealthResource`, `RendezVousResource`       |
 | `web/`         | JSF beans used by the `.xhtml` pages: hold the form data and call the services.                         | `PriseRdvBean`, `DossierBean`                |
-| `security/`    | Login, password hashing and roles (PATIENT, MEDECIN, ADMIN).                                            | `LoginBean`, `PasswordHasher`                |
+| `security/`    | Login, password hashing and roles (PATIENT, MEDECIN, ADMIN).                                            | `SecurityConfig`, `CurrentUser`              |
 | `websocket/`   | Real-time updates for the virtual waiting room (the doctor calls the next patient).                     | `SalleAttenteSocket`                         |
 
 The application root also holds `RestApplication.java` (`@ApplicationPath("/api")`).

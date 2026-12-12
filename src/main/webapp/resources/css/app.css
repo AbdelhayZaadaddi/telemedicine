@@ -350,3 +350,37 @@ body {
     color: var(--primary);
     border: 1px solid var(--primary);
 }
+
+/* ---------- Side menu: "Mon profil" just above the user box ---------- */
+
+.menu-bottom {
+    margin-top: auto; /* pushes it to the bottom */
+    margin-bottom: 8px;
+}
+
+.menu-bottom + .user-box {
+    margin-top: 0; /* the space is already taken by .menu-bottom */
+}
+
+/* ---------- Mon profil ---------- */
+
+/* Information on the left, password on the right */
+.profile-grid {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 20px;
+    align-items: start;
+}
+
+.profile-grid .card {
+    margin-bottom: 0;
+}
+
+.read-only {
+    margin: 0 0 18px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: var(--background);
+    color: var(--text-light);
+    line-height: 1.6;
+}

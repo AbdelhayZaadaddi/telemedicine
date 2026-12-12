@@ -64,6 +64,14 @@
                 </nav>
             </ui:fragment>
 
+            <!-- Same for every role -->
+            <ui:fragment rendered="#{currentUser.loggedIn}">
+                <nav class="menu menu-bottom">
+                    <a href="#{request.contextPath}/compte/profil.xhtml"
+                       class="#{activeMenu eq 'profil' ? 'active' : ''}">Mon profil</a>
+                </nav>
+            </ui:fragment>
+
             <!-- Logged-in user + logout -->
             <ui:fragment rendered="#{currentUser.loggedIn}">
                 <div class="user-box">

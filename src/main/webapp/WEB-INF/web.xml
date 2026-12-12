@@ -65,6 +65,25 @@
         </auth-constraint>
     </security-constraint>
 
+    <!-- Pages for every logged-in user, whatever the role (e.g. Mon profil) -->
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Account pages</web-resource-name>
+            <url-pattern>/compte/*</url-pattern>
+        </web-resource-collection>
+        <auth-constraint>
+            <role-name>PATIENT</role-name>
+            <role-name>MEDECIN</role-name>
+            <role-name>ADMIN</role-name>
+        </auth-constraint>
+    </security-constraint>
+
+    <!-- Our own page instead of WildFly's default "Forbidden" page -->
+    <error-page>
+        <error-code>403</error-code>
+        <location>/erreur-403.xhtml</location>
+    </error-page>
+
     <!-- The 3 roles (same values as the role column of the utilisateur table) -->
     <security-role>
         <role-name>PATIENT</role-name>
