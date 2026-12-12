@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- Login page (public). Configured as the login page in security/SecurityConfig. -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+
+<h:head>
+    <meta charset="UTF-8"/>
+    <title>TéléMed — Connexion</title>
+    <h:outputStylesheet library="css" name="app.css"/>
+</h:head>
+
+<h:body styleClass="login-page">
+    <div class="card login-card">
+        <div class="logo">
+            <span class="logo-icon">T</span>
+            <span class="logo-text">TéléMed</span>
+        </div>
+
+        <h1>Connexion</h1>
+        <p class="subtitle">Accédez à votre espace patient, médecin ou administrateur.</p>
+
+        <h:form id="loginForm">
+            <!-- Error message ("Email ou mot de passe incorrect") -->
+            <h:messages globalOnly="true" styleClass="messages" errorClass="message-error"/>
+
+            <div class="field">
+                <h:outputLabel for="email" value="Email"/>
+                <h:inputText id="email" value="#{loginBean.email}" required="true"
+                             requiredMessage="L'email est obligatoire">
+                    <f:passThroughAttribute name="type" value="email"/>
+                    <f:passThroughAttribute name="autofocus" value="true"/>
+                </h:inputText>
+                <h:message for="email" styleClass="field-error"/>
+            </div>
+
+            <div class="field">
+                <h:outputLabel for="password" value="Mot de passe"/>
+                <h:inputSecret id="password" value="#{loginBean.password}" required="true"
+                               requiredMessage="Le mot de passe est obligatoire"/>
+                <h:message for="password" styleClass="field-error"/>
+            </div>
+
+            <h:commandButton id="submit" value="Se connecter" action="#{loginBean.login}"
+                             styleClass="btn btn-full"/>
+        </h:form>
+
+        <p class="back-link"><a href="#{request.contextPath}/index.xhtml">← Retour à l'accueil</a></p>
+    </div>
+</h:body>
+</html>

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!-- Home page of the administrator (reserved to role ADMIN in web.xml) -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:define name="title">Administration</ui:define>
+    <ui:define name="subtitle">Gestion de la plateforme.</ui:define>
+
+    <ui:define name="content">
+        <div class="card">
+            <h2>Bienvenue, #{currentUser.nomComplet}</h2>
+            <p>Depuis le menu, vous pourrez gérer les utilisateurs, les spécialités
+                et le catalogue des médicaments.</p>
+        </div>
+    </ui:define>
+</ui:composition>

@@ -9,6 +9,20 @@
 
     <ui:define name="content">
 
+        <!-- Not logged in: login button. Logged in: link to the home page of the role. -->
+        <div class="card">
+            <ui:fragment rendered="#{not currentUser.loggedIn}">
+                <h2>Votre espace</h2>
+                <p>Connectez-vous pour accéder à vos rendez-vous, votre dossier et vos ordonnances.</p>
+                <a class="btn" href="#{request.contextPath}/login.xhtml">Se connecter</a>
+            </ui:fragment>
+            <ui:fragment rendered="#{currentUser.loggedIn}">
+                <h2>Bonjour #{currentUser.nomComplet}</h2>
+                <p>Vous êtes connecté en tant que #{currentUser.roleLabel}.</p>
+                <a class="btn" href="#{request.contextPath}#{currentUser.homePage}">Aller à mon espace</a>
+            </ui:fragment>
+        </div>
+
         <div class="card">
             <h2>Statuts d'un rendez-vous</h2>
             <div class="badges">

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!-- Home page of a doctor (reserved to role MEDECIN in web.xml) -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:define name="title">Bonjour Dr #{currentUser.utilisateur.nom}</ui:define>
+    <ui:define name="subtitle">Votre espace médecin.</ui:define>
+
+    <ui:define name="content">
+        <div class="card">
+            <h2>Bienvenue sur TéléMed</h2>
+            <p>Depuis le menu, vous pourrez gérer votre agenda et votre salle d'attente,
+                consulter les dossiers de vos patients, rédiger des ordonnances et gérer vos disponibilités.</p>
+        </div>
+    </ui:define>
+</ui:composition>

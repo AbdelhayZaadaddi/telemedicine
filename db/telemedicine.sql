@@ -199,7 +199,8 @@ WHERE sa.statut = 'EN_ATTENTE';
 
 -- ---------------------------------------------------------------------
 -- 8. Jeu de données de test
--- (mots de passe factices : à remplacer par un hash BCrypt côté application)
+-- Mot de passe de démo pour tous les comptes : Demo1234
+-- (hash PBKDF2 au format de Jakarta Security Pbkdf2PasswordHash)
 -- ---------------------------------------------------------------------
 INSERT INTO specialite (libelle)
 VALUES ('Médecine générale'),
@@ -208,11 +209,11 @@ VALUES ('Médecine générale'),
        ('Pédiatrie');
 
 INSERT INTO utilisateur (nom, prenom, email, mot_de_passe_hash, telephone, role)
-VALUES ('Benali', 'Karim', 'k.benali@telemed.ma', 'hash_demo', '0600000001', 'MEDECIN'),
-       ('Alaoui', 'Salma', 's.alaoui@telemed.ma', 'hash_demo', '0600000002', 'MEDECIN'),
-       ('Idrissi', 'Yassine', 'y.idrissi@mail.com', 'hash_demo', '0600000011', 'PATIENT'),
-       ('Tazi', 'Imane', 'i.tazi@mail.com', 'hash_demo', '0600000012', 'PATIENT'),
-       ('Admin', 'Systeme', 'admin@telemed.ma', 'hash_demo', NULL, 'ADMIN');
+VALUES ('Benali', 'Karim', 'k.benali@telemed.ma', 'PBKDF2WithHmacSHA256:10000:vn3Ly0ElWuHqmWdC2D84Gvdak6HThGs/hECAzdfGGeI=:+ggIq7eyL+xSJMhpAuhIQ4h+gRgY0CRRW2Znx671OoA=', '0600000001', 'MEDECIN'),
+       ('Alaoui', 'Salma', 's.alaoui@telemed.ma', 'PBKDF2WithHmacSHA256:10000:vn3Ly0ElWuHqmWdC2D84Gvdak6HThGs/hECAzdfGGeI=:+ggIq7eyL+xSJMhpAuhIQ4h+gRgY0CRRW2Znx671OoA=', '0600000002', 'MEDECIN'),
+       ('Idrissi', 'Yassine', 'y.idrissi@mail.com', 'PBKDF2WithHmacSHA256:10000:vn3Ly0ElWuHqmWdC2D84Gvdak6HThGs/hECAzdfGGeI=:+ggIq7eyL+xSJMhpAuhIQ4h+gRgY0CRRW2Znx671OoA=', '0600000011', 'PATIENT'),
+       ('Tazi', 'Imane', 'i.tazi@mail.com', 'PBKDF2WithHmacSHA256:10000:vn3Ly0ElWuHqmWdC2D84Gvdak6HThGs/hECAzdfGGeI=:+ggIq7eyL+xSJMhpAuhIQ4h+gRgY0CRRW2Znx671OoA=', '0600000012', 'PATIENT'),
+       ('Admin', 'Systeme', 'admin@telemed.ma', 'PBKDF2WithHmacSHA256:10000:vn3Ly0ElWuHqmWdC2D84Gvdak6HThGs/hECAzdfGGeI=:+ggIq7eyL+xSJMhpAuhIQ4h+gRgY0CRRW2Znx671OoA=', NULL, 'ADMIN');
 
 INSERT INTO medecin (utilisateur_id, numero_ordre, specialite_id, tarif, biographie)
 VALUES (1, 'ORD-MA-1001', 1, 150.00, 'Médecin généraliste, 10 ans d''expérience.'),

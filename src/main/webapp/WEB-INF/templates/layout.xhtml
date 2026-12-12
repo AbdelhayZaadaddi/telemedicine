@@ -30,23 +30,53 @@
                 <span class="logo-text">TéléMed</span>
             </a>
 
-            <!-- The links will point to the real pages in the next plans -->
-            <nav class="menu">
-                <a href="#" class="#{activeMenu eq 'rdv' ? 'active' : ''}">Prendre rendez-vous</a>
-                <a href="#" class="#{activeMenu eq 'mesRdv' ? 'active' : ''}">Mes rendez-vous</a>
-                <a href="#" class="#{activeMenu eq 'attente' ? 'active' : ''}">Salle d'attente</a>
-                <a href="#" class="#{activeMenu eq 'dossier' ? 'active' : ''}">Mon dossier médical</a>
-                <a href="#" class="#{activeMenu eq 'ordonnances' ? 'active' : ''}">Mes ordonnances</a>
-            </nav>
+            <!-- One menu per role (the links will point to the real pages in the next plans) -->
+            <ui:fragment rendered="#{currentUser.patient}">
+                <nav class="menu">
+                    <a href="#" class="#{activeMenu eq 'rdv' ? 'active' : ''}">Prendre rendez-vous</a>
+                    <a href="#" class="#{activeMenu eq 'mesRdv' ? 'active' : ''}">Mes rendez-vous</a>
+                    <a href="#" class="#{activeMenu eq 'attente' ? 'active' : ''}">Salle d'attente</a>
+                    <a href="#" class="#{activeMenu eq 'dossier' ? 'active' : ''}">Mon dossier médical</a>
+                    <a href="#" class="#{activeMenu eq 'ordonnances' ? 'active' : ''}">Mes ordonnances</a>
+                </nav>
+            </ui:fragment>
 
-            <!-- Logged-in user (filled in plan 02: security) -->
-            <div class="user-box">
-                <span class="avatar">?</span>
-                <div>
-                    <div class="user-name">Invité</div>
-                    <div class="user-role">Non connecté</div>
+            <ui:fragment rendered="#{currentUser.medecin}">
+                <nav class="menu">
+                    <a href="#" class="#{activeMenu eq 'agenda' ? 'active' : ''}">Agenda &amp; salle d'attente</a>
+                    <a href="#" class="#{activeMenu eq 'dossiers' ? 'active' : ''}">Dossiers patients</a>
+                    <a href="#" class="#{activeMenu eq 'ordonnances' ? 'active' : ''}">Ordonnances</a>
+                    <a href="#" class="#{activeMenu eq 'disponibilites' ? 'active' : ''}">Mes disponibilités</a>
+                </nav>
+            </ui:fragment>
+
+            <ui:fragment rendered="#{currentUser.admin}">
+                <nav class="menu">
+                    <a href="#" class="#{activeMenu eq 'utilisateurs' ? 'active' : ''}">Utilisateurs</a>
+                    <a href="#" class="#{activeMenu eq 'specialites' ? 'active' : ''}">Spécialités</a>
+                    <a href="#" class="#{activeMenu eq 'medicaments' ? 'active' : ''}">Médicaments</a>
+                </nav>
+            </ui:fragment>
+
+            <ui:fragment rendered="#{not currentUser.loggedIn}">
+                <nav class="menu">
+                    <a href="#{request.contextPath}/login.xhtml">Se connecter</a>
+                </nav>
+            </ui:fragment>
+
+            <!-- Logged-in user + logout -->
+            <ui:fragment rendered="#{currentUser.loggedIn}">
+                <div class="user-box">
+                    <span class="avatar">#{currentUser.initiales}</span>
+                    <div class="user-info">
+                        <div class="user-name">#{currentUser.nomComplet}</div>
+                        <div class="user-role">#{currentUser.roleLabel}</div>
+                    </div>
+                    <h:form>
+                        <h:commandLink value="Déconnexion" action="#{loginBean.logout}" styleClass="logout"/>
+                    </h:form>
                 </div>
-            </div>
+            </ui:fragment>
         </aside>
 
         <!-- Page content -->

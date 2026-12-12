@@ -38,15 +38,17 @@ export JAVA_HOME=$(/usr/libexec/java_home -v 21)
 ~/Documents/servers/wildfly-42.0.0.Final/bin/standalone.sh
 ```
 
-### 3. Create the datasource (only once)
+### 3. Configure WildFly (only once)
 
 With WildFly and the database running:
 
 ```bash
 WILDFLY_HOME=~/Documents/servers/wildfly-42.0.0.Final ./wildfly/setup-datasource.sh
+WILDFLY_HOME=~/Documents/servers/wildfly-42.0.0.Final ./wildfly/setup-security.sh
 ```
 
-It installs the PostgreSQL driver and creates `java:jboss/datasources/TelemedicineDS`.
+- `setup-datasource.sh` installs the PostgreSQL driver and creates `java:jboss/datasources/TelemedicineDS`.
+- `setup-security.sh` lets the application use Jakarta Security (`integrated-jaspi=false`).
 
 ### 4. Build and deploy
 
@@ -63,7 +65,20 @@ It installs the PostgreSQL driver and creates `java:jboss/datasources/Telemedici
 | URL | What you get |
 |-----|--------------|
 | <http://localhost:8080/telemedicine/> | Home page (JSF layout) |
+| <http://localhost:8080/telemedicine/login.xhtml> | Login page |
 | <http://localhost:8080/telemedicine/api/health> | `{"status":"ok","patients":2,"medecins":2,"rendezVous":3}` |
+
+### Test accounts
+
+Every test account has the password **`Demo1234`**.
+
+| Email | Role | Home page |
+|-------|------|-----------|
+| `y.idrissi@mail.com` | Patient | `/patient/accueil.xhtml` |
+| `i.tazi@mail.com` | Patient | `/patient/accueil.xhtml` |
+| `k.benali@telemed.ma` | Médecin | `/medecin/accueil.xhtml` |
+| `s.alaoui@telemed.ma` | Médecin | `/medecin/accueil.xhtml` |
+| `admin@telemed.ma` | Admin | `/admin/accueil.xhtml` |
 
 ---
 
@@ -85,9 +100,9 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 - [x] Step 9 — Mise en page JSF commune (layout, menu latéral, pastilles de statut)
 - [x] Step 10 — Close the phase (README setup section, Trello cards to "Terminé")
 
-### 2. Sécurité & utilisateurs
+### 2. Sécurité & utilisateurs — [plan 02](plans/02-securite-utilisateurs.md)
 
-- [ ] Authentification Jakarta Security (rôles PATIENT, MEDECIN, ADMIN)
+- [x] Authentification Jakarta Security (rôles PATIENT, MEDECIN, ADMIN)
 - [ ] Inscription patient (création automatique du dossier médical)
 - [ ] Contrôle d'accès aux données (chacun ne voit que ses données)
 - [ ] Écran Mon profil (modifier infos, changer mot de passe)
