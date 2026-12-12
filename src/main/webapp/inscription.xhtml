@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<!-- Patient sign-up page (public). Creates the patient and their medical record. -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+
+<h:head>
+    <meta charset="UTF-8"/>
+    <title>TéléMed — Créer un compte</title>
+    <h:outputStylesheet library="css" name="app.css"/>
+</h:head>
+
+<h:body styleClass="login-page">
+    <div class="card login-card signup-card">
+        <div class="logo">
+            <span class="logo-icon">T</span>
+            <span class="logo-text">TéléMed</span>
+        </div>
+
+        <h1>Créer un compte patient</h1>
+        <p class="subtitle">Votre dossier médical sera créé automatiquement.</p>
+
+        <h:form id="inscriptionForm">
+            <!-- Each field shows its own error message under it (h:message) -->
+            <div class="form-grid">
+                <div class="field">
+                    <h:outputLabel for="prenom" value="Prénom *"/>
+                    <h:inputText id="prenom" value="#{inscriptionBean.prenom}"/>
+                    <h:message for="prenom" styleClass="field-error"/>
+                </div>
+
+                <div class="field">
+                    <h:outputLabel for="nom" value="Nom *"/>
+                    <h:inputText id="nom" value="#{inscriptionBean.nom}"/>
+                    <h:message for="nom" styleClass="field-error"/>
+                </div>
+
+                <div class="field">
+                    <h:outputLabel for="email" value="Email *"/>
+                    <h:inputText id="email" value="#{inscriptionBean.email}">
+                        <f:passThroughAttribute name="type" value="email"/>
+                    </h:inputText>
+                    <h:message for="email" styleClass="field-error"/>
+                </div>
+
+                <div class="field">
+                    <h:outputLabel for="telephone" value="Téléphone"/>
+                    <h:inputText id="telephone" value="#{inscriptionBean.telephone}"/>
+                    <h:message for="telephone" styleClass="field-error"/>
+                </div>
+
+                <div class="field">
+                    <h:outputLabel for="dateNaissance" value="Date de naissance *"/>
+                    <!-- type="date": the browser shows a date picker and sends yyyy-MM-dd -->
+                    <h:inputText id="dateNaissance" value="#{inscriptionBean.dateNaissance}"
+                                 converterMessage="Date invalide">
+                        <f:passThroughAttribute name="type" value="date"/>
+                        <f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/>
+                    </h:inputText>
+                    <h:message for="dateNaissance" styleClass="field-error"/>
+                </div>
+
+                <div class="field">
+                    <h:outputLabel for="sexe" value="Sexe *"/>
+                    <!-- "F" and "M" are converted to the Sexe enum automatically -->
+                    <h:selectOneRadio id="sexe" value="#{inscriptionBean.sexe}" styleClass="radio-group">
+                        <f:selectItem itemValue="F" itemLabel="Femme"/>
+                        <f:selectItem itemValue="M" itemLabel="Homme"/>
+                    </h:selectOneRadio>
+                    <h:message for="sexe" styleClass="field-error"/>
+                </div>
+
+                <div class="field">
+                    <h:outputLabel for="adresse" value="Adresse"/>
+                    <h:inputText id="adresse" value="#{inscriptionBean.adresse}"/>
+                    <h:message for="adresse" styleClass="field-error"/>
+                </div>
+
+                <div class="field">
+                    <h:outputLabel for="ville" value="Ville"/>
+                    <h:inputText id="ville" value="#{inscriptionBean.ville}"/>
+                    <h:message for="ville" styleClass="field-error"/>
+                </div>
+
+                <div class="field">
+                    <h:outputLabel for="motDePasse" value="Mot de passe * (8 caractères min.)"/>
+                    <h:inputSecret id="motDePasse" value="#{inscriptionBean.motDePasse}"/>
+                    <h:message for="motDePasse" styleClass="field-error"/>
+                </div>
+
+                <div class="field">
+                    <h:outputLabel for="confirmation" value="Confirmer le mot de passe *"/>
+                    <h:inputSecret id="confirmation" value="#{inscriptionBean.confirmation}"/>
+                    <h:message for="confirmation" styleClass="field-error"/>
+                </div>
+            </div>
+
+            <h:commandButton id="submit" value="Créer mon compte" action="#{inscriptionBean.inscrire}"
+                             styleClass="btn btn-full"/>
+        </h:form>
+
+        <p class="back-link">
+            Déjà un compte ? <a href="#{request.contextPath}/login.xhtml">Se connecter</a>
+        </p>
+    </div>
+</h:body>
+</html>

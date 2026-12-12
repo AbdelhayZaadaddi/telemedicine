@@ -66,6 +66,7 @@ WILDFLY_HOME=~/Documents/servers/wildfly-42.0.0.Final ./wildfly/setup-security.s
 |-----|--------------|
 | <http://localhost:8080/telemedicine/> | Home page (JSF layout) |
 | <http://localhost:8080/telemedicine/login.xhtml> | Login page |
+| <http://localhost:8080/telemedicine/inscription.xhtml> | Patient sign-up |
 | <http://localhost:8080/telemedicine/api/health> | `{"status":"ok","patients":2,"medecins":2,"rendezVous":3}` |
 
 ### Test accounts
@@ -103,7 +104,7 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 ### 2. Sécurité & utilisateurs — [plan 02](plans/02-securite-utilisateurs.md)
 
 - [x] Authentification Jakarta Security (rôles PATIENT, MEDECIN, ADMIN)
-- [ ] Inscription patient (création automatique du dossier médical)
+- [x] Inscription patient (création automatique du dossier médical)
 - [ ] Contrôle d'accès aux données (chacun ne voit que ses données)
 - [ ] Écran Mon profil (modifier infos, changer mot de passe)
 

@@ -15,6 +15,7 @@
                 <h2>Votre espace</h2>
                 <p>Connectez-vous pour accéder à vos rendez-vous, votre dossier et vos ordonnances.</p>
                 <a class="btn" href="#{request.contextPath}/login.xhtml">Se connecter</a>
+                <a class="btn btn-secondary" href="#{request.contextPath}/inscription.xhtml">Créer un compte patient</a>
             </ui:fragment>
             <ui:fragment rendered="#{currentUser.loggedIn}">
                 <h2>Bonjour #{currentUser.nomComplet}</h2>

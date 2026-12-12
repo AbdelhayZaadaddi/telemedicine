@@ -306,3 +306,47 @@ body {
 .back-link a {
     color: var(--text-light);
 }
+
+/* ---------- Sign-up page ---------- */
+
+.signup-card {
+    width: 640px;
+}
+
+/* Two fields per row */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 16px;
+}
+
+/* <h:selectOneRadio> (rendered as a table) */
+.radio-group td {
+    padding: 8px 16px 0 0;
+}
+
+/* Undo the .field input / .field label styles for radio buttons: circle and label on one line */
+.radio-group input {
+    width: auto;
+}
+
+.radio-group label {
+    display: inline;
+    margin-left: 4px;
+    font-weight: normal;
+}
+
+.message-info {
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #dcfce7;
+    color: #15803d;
+}
+
+/* Second button next to the main one (white with teal border) */
+.btn-secondary {
+    margin-left: 8px;
+    background: white;
+    color: var(--primary);
+    border: 1px solid var(--primary);
+}

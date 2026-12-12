@@ -21,8 +21,8 @@
         <p class="subtitle">Accédez à votre espace patient, médecin ou administrateur.</p>
 
         <h:form id="loginForm">
-            <!-- Error message ("Email ou mot de passe incorrect") -->
-            <h:messages globalOnly="true" styleClass="messages" errorClass="message-error"/>
+            <!-- Error ("Email ou mot de passe incorrect") or info ("Votre compte a été créé...") -->
+            <h:messages globalOnly="true" styleClass="messages" errorClass="message-error" infoClass="message-info"/>
 
             <div class="field">
                 <h:outputLabel for="email" value="Email"/>
@@ -45,6 +45,9 @@
                              styleClass="btn btn-full"/>
         </h:form>
 
+        <p class="back-link">
+            Pas encore de compte ? <a href="#{request.contextPath}/inscription.xhtml">Créer un compte patient</a>
+        </p>
         <p class="back-link"><a href="#{request.contextPath}/index.xhtml">← Retour à l'accueil</a></p>
     </div>
 </h:body>
