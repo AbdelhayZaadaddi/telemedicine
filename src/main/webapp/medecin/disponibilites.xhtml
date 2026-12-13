@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!-- "Mes disponibilités": the doctor's weekly time slots (reserved to MEDECIN in web.xml) -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:param name="activeMenu" value="disponibilites"/>
+    <ui:define name="title">Mes disponibilités</ui:define>
+    <ui:define name="subtitle">Vos plages horaires de téléconsultation, chaque semaine.</ui:define>
+
+    <ui:define name="content">
+
+        <!-- Green (saved) or red (rule broken) message -->
+        <h:messages globalOnly="true" styleClass="messages" infoClass="message-info" errorClass="message-error"/>
+
+        <div class="profile-grid">
+
+            <!-- ===== List of the slots ===== -->
+            <div class="card">
+                <h2>Ma semaine</h2>
+
+                <ui:fragment rendered="#{empty disponibilitesBean.disponibilites}">
+                    <p class="empty">Aucune disponibilité. Ajoutez votre première plage horaire.</p>
+                </ui:fragment>
+
+                <ui:fragment rendered="#{not empty disponibilitesBean.disponibilites}">
+                    <h:form id="listeForm">
+                        <table class="table">
+                            <thead>
+                            <tr>
+                                <th>Jour</th>
+                                <th>Horaires</th>
+                                <th></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <ui:repeat value="#{disponibilitesBean.disponibilites}" var="d">
+                                <tr>
+                                    <td><strong>#{disponibilitesBean.nomJour(d.jourSemaine)}</strong></td>
+                                    <td>#{d.heureDebut} – #{d.heureFin}</td>
+                                    <td class="actions">
+                                        <h:commandButton value="Modifier" action="#{disponibilitesBean.modifier(d)}"
+                                                         styleClass="btn btn-small btn-secondary"/>
+                                        <!-- onclick: asks the browser for a confirmation before deleting -->
+                                        <h:commandButton value="Supprimer" action="#{disponibilitesBean.supprimer(d.id)}"
+                                                         styleClass="btn btn-small btn-danger"
+                                                         onclick="return confirm('Supprimer cette disponibilité ?');"/>
+                                    </td>
+                                </tr>
+                            </ui:repeat>
+                            </tbody>
+                        </table>
+                    </h:form>
+                </ui:fragment>
+            </div>
+
+            <!-- ===== Add / edit form ===== -->
+            <div class="card">
+                <h2>#{disponibilitesBean.enModification ? 'Modifier la disponibilité' : 'Ajouter une disponibilité'}</h2>
+
+                <h:form id="dispoForm">
+                    <!-- Empty when adding, the slot's id when editing -->
+                    <h:inputHidden id="id" value="#{disponibilitesBean.id}"/>
+
+                    <div class="field">
+                        <h:outputLabel for="jour" value="Jour *"/>
+                        <h:selectOneMenu id="jour" value="#{disponibilitesBean.jourSemaine}">
+                            <f:selectItem itemLabel="— Choisir —" noSelectionOption="true"/>
+                            <f:selectItems value="#{disponibilitesBean.jours}" var="j"
+                                           itemValue="#{j}" itemLabel="#{disponibilitesBean.nomJour(j)}"/>
+                        </h:selectOneMenu>
+                        <h:message for="jour" styleClass="field-error"/>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="field">
+                            <h:outputLabel for="debut" value="De *"/>
+                            <!-- type="time": the browser shows a time picker and sends HH:mm -->
+                            <h:inputText id="debut" value="#{disponibilitesBean.heureDebut}"
+                                         converterMessage="Heure invalide (ex : 09:00)">
+                                <f:passThroughAttribute name="type" value="time"/>
+                                <f:convertDateTime type="localTime" pattern="HH:mm"/>
+                            </h:inputText>
+                            <h:message for="debut" styleClass="field-error"/>
+                        </div>
+
+                        <div class="field">
+                            <h:outputLabel for="fin" value="À *"/>
+                            <h:inputText id="fin" value="#{disponibilitesBean.heureFin}"
+                                         converterMessage="Heure invalide (ex : 12:00)">
+                                <f:passThroughAttribute name="type" value="time"/>
+                                <f:convertDateTime type="localTime" pattern="HH:mm"/>
+                            </h:inputText>
+                            <h:message for="fin" styleClass="field-error"/>
+                        </div>
+                    </div>
+
+                    <h:commandButton id="submit" value="Enregistrer" action="#{disponibilitesBean.enregistrer}"
+                                     styleClass="btn"/>
+                    <!-- Cancel the edit: reload the page with an empty form -->
+                    <ui:fragment rendered="#{disponibilitesBean.enModification}">
+                        <a class="btn btn-secondary" href="#{request.contextPath}/medecin/disponibilites.xhtml">Annuler</a>
+                    </ui:fragment>
+                </h:form>
+
+                <p class="hint">Les patients pourront réserver des créneaux de 20 minutes dans ces plages.</p>
+            </div>
+
+        </div>
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!-- "Prendre rendez-vous", first step: find a doctor (reserved to PATIENT in web.xml) -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:param name="activeMenu" value="rdv"/>
+    <ui:define name="title">Prendre rendez-vous</ui:define>
+    <ui:define name="subtitle">Trouvez un médecin par spécialité, date ou nom.</ui:define>
+
+    <ui:define name="content">
+
+        <h:messages globalOnly="true" styleClass="messages" errorClass="message-error"/>
+
+        <!-- ===== Filters ===== -->
+        <div class="card">
+            <h:form id="rechercheForm">
+                <div class="filters">
+                    <div class="field">
+                        <h:outputLabel for="specialite" value="Spécialité"/>
+                        <h:selectOneMenu id="specialite" value="#{rechercheMedecinBean.specialiteId}">
+                            <f:selectItem itemLabel="Toutes" noSelectionOption="true"/>
+                            <f:selectItems value="#{rechercheMedecinBean.specialites}" var="s"
+                                           itemValue="#{s.id}" itemLabel="#{s.libelle}"/>
+                        </h:selectOneMenu>
+                    </div>
+
+                    <div class="field">
+                        <h:outputLabel for="date" value="Date"/>
+                        <h:inputText id="date" value="#{rechercheMedecinBean.date}"
+                                     converterMessage="Date invalide">
+                            <f:passThroughAttribute name="type" value="date"/>
+                            <f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/>
+                        </h:inputText>
+                        <h:message for="date" styleClass="field-error"/>
+                    </div>
+
+                    <div class="field">
+                        <h:outputLabel for="nom" value="Nom du médecin"/>
+                        <h:inputText id="nom" value="#{rechercheMedecinBean.nom}" maxlength="80"/>
+                    </div>
+
+                    <div class="field">
+                        <h:commandButton id="submit" value="Rechercher" action="#{rechercheMedecinBean.rechercher}"
+                                         styleClass="btn"/>
+                    </div>
+                </div>
+            </h:form>
+        </div>
+
+        <!-- ===== Result: one card per doctor ===== -->
+        <ui:fragment rendered="#{empty rechercheMedecinBean.medecins}">
+            <p class="empty">Aucun médecin ne correspond à votre recherche.</p>
+        </ui:fragment>
+
+        <div class="doctor-list">
+            <ui:repeat value="#{rechercheMedecinBean.medecins}" var="m">
+                <div class="card doctor-card">
+                    <div class="doctor-header">
+                        <span class="avatar">#{m.prenom.charAt(0)}#{m.nom.charAt(0)}</span>
+                        <div>
+                            <div class="user-name">Dr #{m.prenom} #{m.nom}</div>
+                            <div class="user-role">#{m.specialite.libelle}</div>
+                        </div>
+                    </div>
+                    <p class="doctor-bio">#{m.biographie}</p>
+                    <div class="doctor-fee">#{m.tarif} MAD</div>
+                </div>
+            </ui:repeat>
+        </div>
+
+    </ui:define>
+</ui:composition>

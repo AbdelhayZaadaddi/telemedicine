@@ -47,8 +47,9 @@
 
     <security-constraint>
         <web-resource-collection>
-            <web-resource-name>Doctor pages</web-resource-name>
+            <web-resource-name>Doctor pages and doctor API</web-resource-name>
             <url-pattern>/medecin/*</url-pattern>
+            <url-pattern>/api/medecin/*</url-pattern>
         </web-resource-collection>
         <auth-constraint>
             <role-name>MEDECIN</role-name>
@@ -81,6 +82,12 @@
     <!-- Our own page instead of WildFly's default "Forbidden" page -->
     <error-page>
         <error-code>403</error-code>
+        <location>/erreur-403.xhtml</location>
+    </error-page>
+
+    <!-- A page action touching someone else's data (AccesRefuseException): same 403 page -->
+    <error-page>
+        <exception-type>com.auto.telemedicine.security.AccesRefuseException</exception-type>
         <location>/erreur-403.xhtml</location>
     </error-page>
 

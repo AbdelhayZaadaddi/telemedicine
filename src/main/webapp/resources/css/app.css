@@ -384,3 +384,86 @@ body {
     color: var(--text-light);
     line-height: 1.6;
 }
+
+/* ---------- Tables (lists of items) ---------- */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.table th {
+    text-align: left;
+    font-size: 13px;
+    color: var(--text-light);
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+}
+.table td {
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+}
+.table .actions {
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* Small buttons (inside a table row) and the red "delete" button */
+.btn-small {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+.btn-danger {
+    background: #c0392b;
+}
+
+/* Grey helper texts */
+.empty,
+.hint {
+    color: var(--text-light);
+    font-size: 14px;
+}
+.hint {
+    margin-top: 16px;
+}
+
+/* ---------- Doctor search ---------- */
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;   /* the button lines up with the inputs */
+}
+.filters .field {
+    flex: 1;
+    min-width: 180px;
+    margin-bottom: 0;
+}
+.filters .field:last-child {
+    flex: none;              /* the button keeps its natural width */
+    min-width: 0;
+}
+.doctor-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+}
+.doctor-card {
+    margin-bottom: 0;
+}
+.doctor-header {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+.doctor-bio {
+    font-size: 14px;
+    color: var(--text-light);
+    /* short biography: at most 3 lines */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.doctor-fee {
+    font-weight: 600;
+    color: var(--primary);
+}

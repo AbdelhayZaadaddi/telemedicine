@@ -69,6 +69,9 @@ WILDFLY_HOME=~/Documents/servers/wildfly-42.0.0.Final ./wildfly/setup-security.s
 | <http://localhost:8080/telemedicine/login.xhtml> | Login page |
 | <http://localhost:8080/telemedicine/inscription.xhtml> | Patient sign-up |
 | <http://localhost:8080/telemedicine/compte/profil.xhtml> | Mon profil (logged in) |
+| <http://localhost:8080/telemedicine/patient/rechercher.xhtml> | Rechercher un médecin (patient) |
+| <http://localhost:8080/telemedicine/medecin/disponibilites.xhtml> | Mes disponibilités (doctor) |
+| <http://localhost:8080/telemedicine/api/medecin/disponibilites> | Doctor slots as JSON (GET/POST/PUT/DELETE, doctor logged in) |
 | <http://localhost:8080/telemedicine/api/health> | `{"status":"ok","patients":2,"medecins":2,"rendezVous":3}` |
 
 ### Test accounts
@@ -110,10 +113,10 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 - [x] Contrôle d'accès aux données (chacun ne voit que ses données)
 - [x] Écran Mon profil (modifier infos, changer mot de passe)
 
-### 3. Module Rendez-vous
+### 3. Module Rendez-vous — [plan 03](plans/03-module-rendez-vous.md)
 
-- [ ] Médecin : gérer ses disponibilités (écran « Mes disponibilités »)
-- [ ] Rechercher un médecin (spécialité, date, nom)
+- [x] Médecin : gérer ses disponibilités (écran « Mes disponibilités »)
+- [x] Rechercher un médecin (spécialité, date, nom)
 - [ ] Calcul des créneaux libres
 - [ ] Prendre rendez-vous (écran 1 + récapitulatif)
 - [ ] Cycle de vie du rendez-vous (machine à états)

@@ -33,7 +33,7 @@
             <!-- One menu per role (the links will point to the real pages in the next plans) -->
             <ui:fragment rendered="#{currentUser.patient}">
                 <nav class="menu">
-                    <a href="#" class="#{activeMenu eq 'rdv' ? 'active' : ''}">Prendre rendez-vous</a>
+                    <a href="#{request.contextPath}/patient/rechercher.xhtml" class="#{activeMenu eq 'rdv' ? 'active' : ''}">Prendre rendez-vous</a>
                     <a href="#" class="#{activeMenu eq 'mesRdv' ? 'active' : ''}">Mes rendez-vous</a>
                     <a href="#" class="#{activeMenu eq 'attente' ? 'active' : ''}">Salle d'attente</a>
                     <a href="#" class="#{activeMenu eq 'dossier' ? 'active' : ''}">Mon dossier médical</a>
@@ -46,7 +46,7 @@
                     <a href="#" class="#{activeMenu eq 'agenda' ? 'active' : ''}">Agenda &amp; salle d'attente</a>
                     <a href="#" class="#{activeMenu eq 'dossiers' ? 'active' : ''}">Dossiers patients</a>
                     <a href="#" class="#{activeMenu eq 'ordonnances' ? 'active' : ''}">Ordonnances</a>
-                    <a href="#" class="#{activeMenu eq 'disponibilites' ? 'active' : ''}">Mes disponibilités</a>
+                    <a href="#{request.contextPath}/medecin/disponibilites.xhtml" class="#{activeMenu eq 'disponibilites' ? 'active' : ''}">Mes disponibilités</a>
                 </nav>
             </ui:fragment>
 
