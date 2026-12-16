@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!-- The patient's own medical record, read only -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:param name="activeMenu" value="dossier"/>
+    <ui:define name="title">Mon dossier médical</ui:define>
+    <ui:define name="subtitle">Vos informations sont mises à jour par vos médecins.</ui:define>
+
+    <ui:define name="content">
+        <ui:include src="/WEB-INF/templates/dossier-contenu.xhtml">
+            <ui:param name="fiche" value="#{monDossierBean.fiche}"/>
+            <ui:param name="onglet" value="resume"/>
+        </ui:include>
+    </ui:define>
+</ui:composition>

@@ -10,7 +10,7 @@ The design in `conception/` (docx, SQL script, mockups PDF) is the source of tru
 | 02 | [Sécurité & utilisateurs](02-securite-utilisateurs.md)       | 2. Sécurité & utilisateurs     | Done        |
 | 03 | [Module Rendez-vous](03-module-rendez-vous.md)               | 3. Module Rendez-vous          | Done        |
 | 04 | [Module Salle d'attente](04-module-salle-attente.md)                                     | 4. Module Salle d'attente      | Done |
-| 05 | [Module Dossier patient](05-module-dossier-patient.md)                               | 5. Module Dossier patient      | In progress |
+| 05 | [Module Dossier patient](05-module-dossier-patient.md)                               | 5. Module Dossier patient      | Done        |
 | 06 | Module Ordonnance numérique                                | 6. Module Ordonnance numérique | Not written |
 | 07 | Administration                                             | 7. Administration              | Not written |
 | 08 | Tests, docs & livraison                                    | 8. Tests, docs & livraison     | Not written |

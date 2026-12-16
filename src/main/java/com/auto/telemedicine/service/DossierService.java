@@ -78,6 +78,12 @@ public class DossierService {
         return patientRepository.findById(patientId);
     }
 
+    // Patient: their own record (read only). No id from the browser.
+    public FicheDossier monDossier() {
+        currentUser.exigerPatient();
+        return fiche(patientRepository.findById(currentUser.getId()));
+    }
+
     // Doctor: the record of one of their patients
     public FicheDossier dossierDe(Long patientId) {
         return fiche(monPatient(patientId));
