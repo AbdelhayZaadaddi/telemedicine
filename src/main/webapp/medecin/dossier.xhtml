@@ -75,6 +75,38 @@
             </h:form>
         </ui:fragment>
 
+        <ui:fragment rendered="#{dossierBean.onglet eq 'documents'}">
+            <div class="card">
+                <h2>Ajouter un document</h2>
+                <h:form id="documentForm" enctype="multipart/form-data">
+                    <div class="filters">
+                        <div class="field">
+                            <h:outputLabel for="fichier" value="Fichier (PDF ou image, 5 Mo max)"/>
+                            <h:inputFile id="fichier" value="#{documentBean.fichier}" accept=".pdf,.png,.jpg,.jpeg"/>
+                        </div>
+                        <div class="field">
+                            <h:outputLabel for="type" value="Type"/>
+                            <h:selectOneMenu id="type" value="#{documentBean.type}">
+                                <f:selectItems value="#{documentBean.types}"/>
+                            </h:selectOneMenu>
+                        </div>
+                        <div class="field">
+                            <h:outputLabel for="consultation" value="Consultation"/>
+                            <h:selectOneMenu id="consultation" value="#{documentBean.rendezVousId}">
+                                <f:selectItem itemLabel="Aucune" noSelectionOption="true"/>
+                                <f:selectItems value="#{dossierBean.fiche.consultations()}" var="c"
+                                               itemValue="#{c.rendezVousId()}" itemLabel="#{c.date()} — #{c.medecin()}"/>
+                            </h:selectOneMenu>
+                        </div>
+                        <div class="field">
+                            <h:commandButton id="ajouter" value="Ajouter" action="#{documentBean.ajouter}"
+                                             styleClass="btn"/>
+                        </div>
+                    </div>
+                </h:form>
+            </div>
+        </ui:fragment>
+
         <ui:fragment rendered="#{not dossierBean.edition}">
             <ui:include src="/WEB-INF/templates/dossier-contenu.xhtml">
                 <ui:param name="fiche" value="#{dossierBean.fiche}"/>

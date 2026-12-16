@@ -43,6 +43,10 @@ public class DossierBean implements Serializable {
         return dossierService.dossierDe(patientId);
     }
 
+    public Long getPatientId() {
+        return patientId;
+    }
+
     public String getOnglet() {
         return onglet;
     }

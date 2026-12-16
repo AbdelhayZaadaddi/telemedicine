@@ -43,6 +43,7 @@
                 <div class="history-row">
                     <strong>#{d.nom()}</strong>
                     <span class="empty">#{d.type()} · #{d.date()}</span>
+                    <a href="#{request.contextPath}/documents?id=#{d.id()}">Télécharger</a>
                 </div>
             </ui:repeat>
         </div>
