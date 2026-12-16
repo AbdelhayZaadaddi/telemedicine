@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!-- "Mes rendez-vous": upcoming and past appointments of the patient -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:param name="activeMenu" value="mesRdv"/>
+    <ui:define name="title">Mes rendez-vous</ui:define>
+    <ui:define name="subtitle">Vos téléconsultations à venir et passées.</ui:define>
+
+    <ui:define name="content">
+
+        <h:messages globalOnly="true" styleClass="messages" infoClass="message-info" errorClass="message-error"/>
+
+        <div class="card">
+            <h2>À venir</h2>
+            <ui:fragment rendered="#{empty mesRendezVousBean.AVenir}">
+                <p class="empty">Aucun rendez-vous à venir.</p>
+            </ui:fragment>
+            <ui:fragment rendered="#{not empty mesRendezVousBean.AVenir}">
+                <table class="table">
+                    <tbody>
+                    <ui:repeat value="#{mesRendezVousBean.AVenir}" var="r">
+                        <tr>
+                            <td><strong>#{mesRendezVousBean.format(r.dateHeure)}</strong></td>
+                            <td>Dr #{r.medecin.prenom} #{r.medecin.nom}<div class="user-role">#{r.medecin.specialite.libelle}</div></td>
+                            <td>#{r.motif}</td>
+                            <td><span class="badge #{mesRendezVousBean.classeBadge(r.statut)}">#{mesRendezVousBean.libelle(r.statut)}</span></td>
+                            <td class="actions"><a class="btn btn-small btn-secondary" href="#{r.lienVisio}" target="_blank" rel="noopener">Lien visio</a></td>
+                        </tr>
+                    </ui:repeat>
+                    </tbody>
+                </table>
+            </ui:fragment>
+        </div>
+
+        <div class="card">
+            <h2>Passés</h2>
+            <ui:fragment rendered="#{empty mesRendezVousBean.passes}">
+                <p class="empty">Aucun rendez-vous passé.</p>
+            </ui:fragment>
+            <ui:fragment rendered="#{not empty mesRendezVousBean.passes}">
+                <table class="table">
+                    <tbody>
+                    <ui:repeat value="#{mesRendezVousBean.passes}" var="r">
+                        <tr>
+                            <td>#{mesRendezVousBean.format(r.dateHeure)}</td>
+                            <td>Dr #{r.medecin.prenom} #{r.medecin.nom}</td>
+                            <td>#{r.motif}</td>
+                            <td><span class="badge #{mesRendezVousBean.classeBadge(r.statut)}">#{mesRendezVousBean.libelle(r.statut)}</span></td>
+                        </tr>
+                    </ui:repeat>
+                    </tbody>
+                </table>
+            </ui:fragment>
+        </div>
+
+    </ui:define>
+</ui:composition>

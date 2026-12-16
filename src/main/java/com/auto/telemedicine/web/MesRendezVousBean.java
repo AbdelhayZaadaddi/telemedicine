@@ -1,0 +1,82 @@
+package com.auto.telemedicine.web;
+
+import com.auto.telemedicine.entity.RendezVous;
+import com.auto.telemedicine.entity.enums.StatutRdv;
+import com.auto.telemedicine.service.RendezVousService;
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+
+// Page "Mes rendez-vous" (patient/rendez-vous.xhtml)
+@Named
+@RequestScoped
+public class MesRendezVousBean {
+
+    private static final DateTimeFormatter FORMAT =
+            DateTimeFormatter.ofPattern("EEEE d MMMM yyyy 'à' HH:mm", Locale.FRENCH);
+
+    @Inject
+    private RendezVousService rendezVousService;
+
+    private List<RendezVous> aVenir;
+    private List<RendezVous> passes;
+
+    // Upcoming = not finished, not cancelled and still in the future (nearest first).
+    // Everything else is history (most recent first).
+    private void charger() {
+        if (aVenir != null) {
+            return;
+        }
+        aVenir = new ArrayList<>();
+        passes = new ArrayList<>();
+        LocalDateTime maintenant = LocalDateTime.now();
+        for (RendezVous r : rendezVousService.mesRendezVous()) {
+            boolean actif = r.getStatut() == StatutRdv.PLANIFIE || r.getStatut() == StatutRdv.CONFIRME
+                    || r.getStatut() == StatutRdv.EN_COURS;
+            if (actif && r.getDateHeure().plusMinutes(r.getDureeMin()).isAfter(maintenant)) {
+                aVenir.add(r);
+            } else {
+                passes.add(r);
+            }
+        }
+        Collections.reverse(passes);
+    }
+
+    public List<RendezVous> getAVenir() {
+        charger();
+        return aVenir;
+    }
+
+    public List<RendezVous> getPasses() {
+        charger();
+        return passes;
+    }
+
+    public String format(LocalDateTime dateHeure) {
+        return dateHeure.format(FORMAT);
+    }
+
+    // EN_COURS -> "En cours"
+    public String libelle(StatutRdv statut) {
+        return switch (statut) {
+            case PLANIFIE -> "Planifié";
+            case CONFIRME -> "Confirmé";
+            case EN_COURS -> "En cours";
+            case TERMINE -> "Terminé";
+            case ANNULE -> "Annulé";
+            case ABSENT -> "Absent";
+        };
+    }
+
+    // EN_COURS -> "badge-en-cours" (see app.css)
+    public String classeBadge(StatutRdv statut) {
+        return "badge-" + statut.name().toLowerCase().replace('_', '-');
+    }
+}

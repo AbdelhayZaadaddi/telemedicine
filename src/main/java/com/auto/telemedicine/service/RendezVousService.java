@@ -12,6 +12,7 @@ import jakarta.persistence.PersistenceException;
 import jakarta.transaction.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 // Appointments of the patients
@@ -76,6 +77,15 @@ public class RendezVousService {
             // Two patients clicked at the same time: the database accepts only the first one
             throw new CreneauPrisException();
         }
+    }
+
+    // All the appointments of the logged-in patient, oldest first
+    public List<RendezVous> mesRendezVous() {
+        currentUser.exigerPatient();
+        List<RendezVous> liste = rendezVousRepository.findByPatient(currentUser.getId());
+        // read the specialty now: the page is drawn after the transaction
+        liste.forEach(r -> r.getMedecin().getSpecialite().getLibelle());
+        return liste;
     }
 
     // A patient cannot be with two doctors at the same time

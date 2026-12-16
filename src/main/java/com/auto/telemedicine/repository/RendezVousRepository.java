@@ -15,6 +15,15 @@ public class RendezVousRepository extends GenericRepository<RendezVous, Long> {
         super(RendezVous.class);
     }
 
+    // All the appointments of a patient, oldest first, with the doctor and specialty loaded
+    public List<RendezVous> findByPatient(Long patientId) {
+        return em.createQuery(
+                        "SELECT r FROM RendezVous r JOIN FETCH r.medecin "
+                                + "WHERE r.patient.id = :patientId ORDER BY r.dateHeure", RendezVous.class)
+                .setParameter("patientId", patientId)
+                .getResultList();
+    }
+
     // Appointments of a patient on one day (cancelled ones excluded)
     public List<RendezVous> findByPatientEtJour(Long patientId, LocalDate jour) {
         return em.createQuery(
