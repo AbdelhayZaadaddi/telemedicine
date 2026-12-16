@@ -25,6 +25,23 @@ public class SalleAttenteRepository extends GenericRepository<SalleAttente, Long
                 .orElse(null);
     }
 
+    // true if the doctor already called a patient and the consultation is not over
+    public boolean estOccupe(Long medecinId, LocalDate jour) {
+        LocalDateTime debut = jour.atStartOfDay();
+        return em.createQuery(
+                        "SELECT COUNT(s) FROM SalleAttente s "
+                                + "WHERE s.rendezVous.medecin.id = :medecinId "
+                                + "AND s.statut IN (com.auto.telemedicine.entity.enums.StatutAttente.APPELE, "
+                                + "com.auto.telemedicine.entity.enums.StatutAttente.EN_CONSULTATION) "
+                                + "AND s.rendezVous.statut IN (com.auto.telemedicine.entity.enums.StatutRdv.CONFIRME, "
+                                + "com.auto.telemedicine.entity.enums.StatutRdv.EN_COURS) "
+                                + "AND s.rendezVous.dateHeure >= :debut AND s.rendezVous.dateHeure < :fin", Long.class)
+                .setParameter("medecinId", medecinId)
+                .setParameter("debut", debut)
+                .setParameter("fin", debut.plusDays(1))
+                .getSingleResult() > 0;
+    }
+
     // Patients still waiting for a doctor on one day, in order of arrival
     public List<SalleAttente> findFile(Long medecinId, LocalDate jour) {
         LocalDateTime debut = jour.atStartOfDay();

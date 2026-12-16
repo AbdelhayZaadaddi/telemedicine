@@ -11,4 +11,13 @@ public class DossierMedicalRepository extends GenericRepository<DossierMedical, 
     public DossierMedicalRepository() {
         super(DossierMedical.class);
     }
+
+    // The record of a patient, or null
+    public DossierMedical findByPatient(Long patientId) {
+        return em.createQuery("SELECT d FROM DossierMedical d WHERE d.patient.id = :id", DossierMedical.class)
+                .setParameter("id", patientId)
+                .getResultStream()
+                .findFirst()
+                .orElse(null);
+    }
 }

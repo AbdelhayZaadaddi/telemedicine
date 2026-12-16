@@ -48,6 +48,17 @@
                                     <td>#{l.rendezVous().motif}</td>
                                     <td><span class="badge #{agendaBean.classeBadge(l.rendezVous().statut)}">#{agendaBean.libelle(l.rendezVous().statut)}</span></td>
                                     <td class="actions">
+                                        <h:commandButton value="Appeler" action="#{agendaBean.appeler(l.rendezVous().id)}"
+                                                         rendered="#{agendaBean.appelable(l.rendezVous())}"
+                                                         styleClass="btn btn-small"/>
+                                        <ui:fragment rendered="#{agendaBean.enCours(l.rendezVous())}">
+                                            <a class="btn btn-small btn-secondary" href="#{l.rendezVous().lienVisio}"
+                                               target="_blank" rel="noopener">Ouvrir la visio</a>
+                                        </ui:fragment>
+                                        <h:commandButton value="Terminer" action="#{agendaBean.terminer(l.rendezVous().id)}"
+                                                         rendered="#{agendaBean.enCours(l.rendezVous())}"
+                                                         styleClass="btn btn-small"
+                                                         onclick="return confirm('Terminer la consultation ?');"/>
                                         <h:commandButton value="Confirmer" action="#{agendaBean.confirmer(l.rendezVous().id)}"
                                                          rendered="#{agendaBean.confirmable(l.rendezVous())}"
                                                          styleClass="btn btn-small"/>

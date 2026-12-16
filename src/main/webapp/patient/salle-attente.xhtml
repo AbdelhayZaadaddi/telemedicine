@@ -29,7 +29,11 @@
             <div class="profile-grid">
                 <div class="card waiting">
                     <h:form id="attenteForm">
-                        <ui:fragment rendered="#{not salleAttenteBean.present}">
+                        <ui:fragment rendered="#{salleAttenteBean.terminee}">
+                            <p>La consultation est terminée. Merci.</p>
+                        </ui:fragment>
+
+                        <ui:fragment rendered="#{not salleAttenteBean.present and not salleAttenteBean.terminee}">
                             <p>La salle d'attente ouvre 15 minutes avant votre rendez-vous.</p>
                             <h:commandButton id="rejoindre" value="Rejoindre la salle d'attente"
                                              action="#{salleAttenteBean.rejoindre}" styleClass="btn"/>
@@ -45,9 +49,13 @@
                             <ui:fragment rendered="#{salleAttenteBean.etape eq 3}">
                                 <span class="badge badge-appele">Appelé</span>
                                 <p>Le médecin vous attend.</p>
+                                <h:commandButton id="entrer" value="Rejoindre la consultation"
+                                                 action="#{salleAttenteBean.entrer}" styleClass="btn"/>
                             </ui:fragment>
                             <ui:fragment rendered="#{salleAttenteBean.etape eq 4}">
                                 <span class="badge badge-en-consultation">En consultation</span>
+                                <p><a class="btn" href="#{salleAttenteBean.rendezVous.lienVisio}"
+                                      target="_blank" rel="noopener">Ouvrir la visio</a></p>
                             </ui:fragment>
 
                             <h:commandButton id="actualiser" value="Actualiser" action="#{salleAttenteBean.actualiser}"

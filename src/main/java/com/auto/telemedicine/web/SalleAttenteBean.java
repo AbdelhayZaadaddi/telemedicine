@@ -3,6 +3,7 @@ package com.auto.telemedicine.web;
 import com.auto.telemedicine.entity.RendezVous;
 import com.auto.telemedicine.entity.enums.StatutAttente;
 import com.auto.telemedicine.entity.enums.StatutRdv;
+import com.auto.telemedicine.service.ConsultationService;
 import com.auto.telemedicine.service.EtatAttente;
 import com.auto.telemedicine.service.RendezVousService;
 import com.auto.telemedicine.service.SalleAttenteService;
@@ -31,9 +32,12 @@ public class SalleAttenteBean implements Serializable {
     @Inject
     private RendezVousService rendezVousService;
 
+    @Inject
+    private ConsultationService consultationService;
+
     private Long rendezVousId;
 
-    // The appointment comes from the URL; from the menu, it is today's confirmed one
+    // The appointment comes from the URL; from the menu, it is today's confirmed (or running) one
     @PostConstruct
     public void choisirRendezVous() {
         String parametre = FacesContext.getCurrentInstance()
@@ -42,9 +46,9 @@ public class SalleAttenteBean implements Serializable {
         rendezVousId = rendezVousService.mesRendezVous().stream()
                 .filter(r -> parametre != null
                         ? parametre.equals(String.valueOf(r.getId())) // only among MY appointments
-                        : r.getStatut() == StatutRdv.CONFIRME
-                                && r.getDateHeure().toLocalDate().equals(LocalDate.now())
-                                && r.getDateHeure().plusMinutes(r.getDureeMin()).isAfter(maintenant))
+                        : r.getDateHeure().toLocalDate().equals(LocalDate.now())
+                                && (r.getStatut() == StatutRdv.EN_COURS || r.getStatut() == StatutRdv.CONFIRME
+                                        && r.getDateHeure().plusMinutes(r.getDureeMin()).isAfter(maintenant)))
                 .map(RendezVous::getId)
                 .findFirst()
                 .orElse(null);
@@ -84,6 +88,16 @@ public class SalleAttenteBean implements Serializable {
 
     public String heure(LocalDateTime dateHeure) {
         return dateHeure.format(HEURE);
+    }
+
+    public boolean isTerminee() {
+        EtatAttente etat = getEtat();
+        return etat != null && etat.statut() == StatutAttente.TERMINE;
+    }
+
+    // Answers the doctor's call
+    public void entrer() {
+        executer(() -> consultationService.entrer(rendezVousId));
     }
 
     public void rejoindre() {

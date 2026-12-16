@@ -1,8 +1,10 @@
 package com.auto.telemedicine.web;
 
 import com.auto.telemedicine.entity.RendezVous;
+import com.auto.telemedicine.entity.enums.StatutAttente;
 import com.auto.telemedicine.entity.enums.StatutRdv;
 import com.auto.telemedicine.service.AgendaService;
+import com.auto.telemedicine.service.ConsultationService;
 import com.auto.telemedicine.service.LigneAgenda;
 import jakarta.annotation.PostConstruct;
 import jakarta.faces.application.FacesMessage;
@@ -29,6 +31,9 @@ public class AgendaBean implements Serializable {
     @Inject
     private AgendaService agendaService;
 
+    @Inject
+    private ConsultationService consultationService;
+
     private LocalDate jour;
 
     @PostConstruct
@@ -51,6 +56,24 @@ public class AgendaBean implements Serializable {
     public boolean absentPossible(RendezVous r) {
         return (r.getStatut() == StatutRdv.PLANIFIE || r.getStatut() == StatutRdv.CONFIRME)
                 && !r.getDateHeure().isAfter(LocalDateTime.now());
+    }
+
+    // The patient is in the waiting room today
+    public boolean appelable(RendezVous r) {
+        return r.getStatut() == StatutRdv.CONFIRME && r.getDateHeure().toLocalDate().equals(LocalDate.now())
+                && consultationService.statutAttente(r.getId()) == StatutAttente.EN_ATTENTE;
+    }
+
+    public boolean enCours(RendezVous r) {
+        return r.getStatut() == StatutRdv.EN_COURS;
+    }
+
+    public void appeler(Long id) {
+        executer(() -> consultationService.appeler(id), "Patient appelé.");
+    }
+
+    public void terminer(Long id) {
+        executer(() -> consultationService.terminer(id), "Consultation terminée.");
     }
 
     public void confirmer(Long id) {

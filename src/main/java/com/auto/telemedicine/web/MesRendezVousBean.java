@@ -41,7 +41,7 @@ public class MesRendezVousBean {
         passes = new ArrayList<>();
         LocalDateTime maintenant = LocalDateTime.now();
         for (RendezVous r : rendezVousService.mesRendezVous()) {
-            boolean actif = r.getStatut() == StatutRdv.PLANIFIE || r.getStatut() == StatutRdv.CONFIRME
+            boolean actif = r.getStatut() == StatutRdv.PLANIFIE || (r.getStatut() == StatutRdv.CONFIRME || r.getStatut() == StatutRdv.EN_COURS)
                     || r.getStatut() == StatutRdv.EN_COURS;
             if (actif && r.getDateHeure().plusMinutes(r.getDureeMin()).isAfter(maintenant)) {
                 aVenir.add(r);
