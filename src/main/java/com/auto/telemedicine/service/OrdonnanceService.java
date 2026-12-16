@@ -2,9 +2,11 @@ package com.auto.telemedicine.service;
 
 import com.auto.telemedicine.entity.Consultation;
 import com.auto.telemedicine.entity.LigneOrdonnance;
+import com.auto.telemedicine.entity.Medecin;
 import com.auto.telemedicine.entity.Ordonnance;
 import com.auto.telemedicine.entity.Medicament;
 import com.auto.telemedicine.entity.RendezVous;
+import com.auto.telemedicine.entity.enums.StatutOrdonnance;
 import com.auto.telemedicine.repository.ConsultationRepository;
 import com.auto.telemedicine.repository.MedicamentRepository;
 import com.auto.telemedicine.repository.OrdonnanceRepository;
@@ -66,7 +68,7 @@ public class OrdonnanceService {
         ordonnance.setSignatureHash(SignatureOrdonnance.empreinte(ordonnance));
         ordonnanceRepository.create(ordonnance);
 
-        return new OrdonnanceEmise(ordonnance.getNumero(),
+        return new OrdonnanceEmise(ordonnance.getId(), ordonnance.getNumero(),
                 ordonnance.getDateValidite().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
                 ordonnance.getSignatureHash());
     }
@@ -95,6 +97,55 @@ public class OrdonnanceService {
         String instructions = demandee.instructions();
         ligne.setInstructions(instructions == null || instructions.isBlank() ? null : instructions.trim());
         return ligne;
+    }
+
+    // For the doctor who wrote it, or the patient it was written for
+    public DetailOrdonnance detail(Long ordonnanceId) {
+        Ordonnance o = accessible(ordonnanceId);
+        RendezVous rdv = o.getConsultation().getRendezVous();
+        Medecin medecin = rdv.getMedecin();
+        DateTimeFormatter jour = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        boolean annulee = o.getStatut() == StatutOrdonnance.ANNULEE;
+        return new DetailOrdonnance(o.getId(), o.getNumero(),
+                rdv.getPatient().getPrenom() + " " + rdv.getPatient().getNom(),
+                "Dr " + medecin.getPrenom() + " " + medecin.getNom(),
+                medecin.getSpecialite().getLibelle(), medecin.getNumeroOrdre(),
+                o.getDateEmission().format(jour), o.getDateValidite().format(jour),
+                annulee, o.getDateValidite().isBefore(LocalDate.now()),
+                SignatureOrdonnance.empreinte(o).equals(o.getSignatureHash()),
+                currentUser.isMedecin() && !annulee,
+                o.getSignatureHash(),
+                o.getLignes().stream()
+                        .map(l -> new DetailOrdonnance.Ligne(
+                                libelle(l.getMedicament()), l.getPosologie(), l.getDureeJours(),
+                                l.getQuantite(), l.getInstructions()))
+                        .toList());
+    }
+
+    // Only the doctor who wrote it
+    public void annuler(Long ordonnanceId) {
+        currentUser.exigerMedecin();
+        accessible(ordonnanceId).annuler();
+    }
+
+    // "Paracétamol 1 g (Comprimé)"
+    public static String libelle(Medicament m) {
+        return m.getDenomination()
+                + (m.getDosage() == null ? "" : " " + m.getDosage())
+                + (m.getForme() == null ? "" : " (" + m.getForme() + ")");
+    }
+
+    private Ordonnance accessible(Long ordonnanceId) {
+        Ordonnance o = ordonnanceId == null ? null : ordonnanceRepository.findById(ordonnanceId);
+        if (o != null) {
+            RendezVous rdv = o.getConsultation().getRendezVous();
+            if (currentUser.isMedecin() && rdv.getMedecin().getId().equals(currentUser.getId())
+                    || currentUser.isPatient() && rdv.getPatient().getId().equals(currentUser.getId())) {
+                return o;
+            }
+        }
+        // Same answer for "does not exist" and "not yours"
+        throw new AccesRefuseException("Ordonnance inaccessible");
     }
 
     // The catalogue of medicines

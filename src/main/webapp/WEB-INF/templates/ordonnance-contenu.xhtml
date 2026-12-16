@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!-- One prescription. Parameter: detail (DetailOrdonnance) -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets">
+
+    <div class="card">
+        <p>
+            <ui:fragment rendered="#{detail.annulee()}"><span class="badge badge-abandon">Annulée</span></ui:fragment>
+            <ui:fragment rendered="#{not detail.annulee() and detail.expiree()}"><span class="badge badge-en-attente">Expirée</span></ui:fragment>
+            <ui:fragment rendered="#{not detail.annulee() and not detail.expiree()}"><span class="badge badge-en-consultation">Valide jusqu'au #{detail.validite()}</span></ui:fragment>
+            <ui:fragment rendered="#{detail.integre()}"><span class="badge badge-en-consultation">✓ Contenu vérifié</span></ui:fragment>
+            <ui:fragment rendered="#{not detail.integre()}"><span class="badge badge-abandon">⚠ Contenu modifié après la signature</span></ui:fragment>
+        </p>
+        <p><strong>#{detail.medecin()}</strong> · #{detail.specialite()} · n° d'ordre #{detail.numeroOrdre()}</p>
+        <p>Patient : <strong>#{detail.patient()}</strong> · émise le #{detail.dateEmission()}</p>
+
+        <ui:repeat value="#{detail.lignes()}" var="l">
+            <div class="history-row">
+                <strong>#{l.medicament()}</strong>
+                <span>#{l.posologie()} · #{l.dureeJours()} jour(s) · quantité #{l.quantite()}</span>
+                <span class="empty">#{l.instructions()}</span>
+            </div>
+        </ui:repeat>
+
+        <p class="hint hash">SHA-256 : #{detail.signature()}</p>
+    </div>
+</ui:composition>

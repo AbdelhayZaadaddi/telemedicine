@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- A prescription, for the doctor who wrote it -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:param name="activeMenu" value="ordonnances"/>
+    <ui:define name="title">#{ordonnanceDetailBean.detail.numero()}</ui:define>
+    <ui:define name="subtitle">#{ordonnanceDetailBean.detail.patient()}</ui:define>
+
+    <ui:define name="content">
+        <h:messages globalOnly="true" styleClass="messages" infoClass="message-info" errorClass="message-error"/>
+
+        <ui:include src="/WEB-INF/templates/ordonnance-contenu.xhtml">
+            <ui:param name="detail" value="#{ordonnanceDetailBean.detail}"/>
+        </ui:include>
+
+        <h:form id="detailForm">
+            <h:commandButton id="annuler" value="Annuler l'ordonnance" action="#{ordonnanceDetailBean.annuler}"
+                             rendered="#{ordonnanceDetailBean.detail.annulable()}" styleClass="btn btn-danger"
+                             onclick="return confirm('Annuler cette ordonnance ?');"/>
+        </h:form>
+    </ui:define>
+</ui:composition>

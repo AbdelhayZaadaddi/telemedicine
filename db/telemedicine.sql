@@ -259,7 +259,7 @@ VALUES ('Paracétamol', 'Comprimé', '1 g'),
 
 INSERT INTO ordonnance (numero, consultation_id, date_emission, date_validite, signature_hash)
 VALUES ('ORD-2026-000001', 1, '2026-11-16', '2026-12-16',
-        'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855');
+        'c27952824d1d36efa9acd2082260f55351f2ec30857670a3d65c7edd3b0df475');
 
 SELECT setval('ordonnance_numero_seq', 1); -- ORD-2026-000001 is used
 

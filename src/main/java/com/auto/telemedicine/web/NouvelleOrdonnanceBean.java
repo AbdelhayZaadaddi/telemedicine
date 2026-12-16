@@ -50,9 +50,7 @@ public class NouvelleOrdonnanceBean implements Serializable {
     }
 
     public String libelle(Medicament m) {
-        return m.getDenomination()
-                + (m.getDosage() == null ? "" : " " + m.getDosage())
-                + (m.getForme() == null ? "" : " (" + m.getForme() + ")");
+        return OrdonnanceService.libelle(m);
     }
 
     // "Rechercher": the list is read again with the new text

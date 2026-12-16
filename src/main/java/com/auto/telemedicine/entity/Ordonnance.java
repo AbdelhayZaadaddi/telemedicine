@@ -53,6 +53,14 @@ public class Ordonnance {
         lignes.add(ligne);
     }
 
+    // A cancelled prescription stays in the history but is no longer valid
+    public void annuler() {
+        if (statut != StatutOrdonnance.EMISE) {
+            throw new TransitionInvalideException("Cette ordonnance est déjà annulée");
+        }
+        statut = StatutOrdonnance.ANNULEE;
+    }
+
     public Long getId() {
         return id;
     }

@@ -92,6 +92,7 @@
                     <ui:fragment rendered="#{not empty nouvelleOrdonnanceBean.emise}">
                         <p><strong>#{nouvelleOrdonnanceBean.emise.numero()}</strong> · valide jusqu'au #{nouvelleOrdonnanceBean.emise.dateValidite()}</p>
                         <p class="hint hash">SHA-256 : #{nouvelleOrdonnanceBean.emise.signature()}</p>
+                        <p><a href="#{request.contextPath}/medecin/ordonnance-detail.xhtml?id=#{nouvelleOrdonnanceBean.emise.id()}">Voir l'ordonnance</a></p>
                     </ui:fragment>
                     <h:commandButton id="signer" value="Signer et émettre" action="#{nouvelleOrdonnanceBean.signer}"
                                      styleClass="btn" onclick="return confirm('Signer et émettre cette ordonnance ?');"/>
