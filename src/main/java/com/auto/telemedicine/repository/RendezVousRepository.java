@@ -1,5 +1,6 @@
 package com.auto.telemedicine.repository;
 
+import com.auto.telemedicine.entity.Patient;
 import com.auto.telemedicine.entity.RendezVous;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
@@ -25,6 +26,20 @@ public class RendezVousRepository extends GenericRepository<RendezVous, Long> {
                 .setParameter("medecinId", medecinId)
                 .setParameter("debut", jour.atStartOfDay())
                 .setParameter("fin", jour.plusDays(1).atStartOfDay())
+                .getResultList();
+    }
+
+    // The patients who have an appointment (not cancelled) with a doctor, by name.
+    // nom filters on the first or last name; "" = everybody.
+    public List<Patient> findPatientsDuMedecin(Long medecinId, String nom) {
+        return em.createQuery(
+                        "SELECT p FROM Patient p WHERE EXISTS (SELECT r FROM RendezVous r "
+                                + "WHERE r.patient = p AND r.medecin.id = :medecinId "
+                                + "AND r.statut <> com.auto.telemedicine.entity.enums.StatutRdv.ANNULE) "
+                                + "AND LOWER(CONCAT(p.prenom, ' ', p.nom)) LIKE :nom "
+                                + "ORDER BY p.nom, p.prenom", Patient.class)
+                .setParameter("medecinId", medecinId)
+                .setParameter("nom", "%" + nom.toLowerCase() + "%")
                 .getResultList();
     }
 

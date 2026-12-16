@@ -44,7 +44,7 @@
             <ui:fragment rendered="#{currentUser.medecin}">
                 <nav class="menu">
                     <a href="#{request.contextPath}/medecin/agenda.xhtml" class="#{activeMenu eq 'agenda' ? 'active' : ''}">Agenda &amp; salle d'attente</a>
-                    <a href="#" class="#{activeMenu eq 'dossiers' ? 'active' : ''}">Dossiers patients</a>
+                    <a href="#{request.contextPath}/medecin/dossiers.xhtml" class="#{activeMenu eq 'dossiers' ? 'active' : ''}">Dossiers patients</a>
                     <a href="#" class="#{activeMenu eq 'ordonnances' ? 'active' : ''}">Ordonnances</a>
                     <a href="#{request.contextPath}/medecin/disponibilites.xhtml" class="#{activeMenu eq 'disponibilites' ? 'active' : ''}">Mes disponibilités</a>
                 </nav>

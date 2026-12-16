@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!-- The doctor's patients (reserved to MEDECIN in web.xml) -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:param name="activeMenu" value="dossiers"/>
+    <ui:define name="title">Dossiers patients</ui:define>
+    <ui:define name="subtitle">Les patients qui ont un rendez-vous avec vous.</ui:define>
+
+    <ui:define name="content">
+
+        <div class="card">
+            <h:form id="rechercheForm">
+                <div class="filters">
+                    <div class="field">
+                        <h:outputLabel for="nom" value="Nom du patient"/>
+                        <h:inputText id="nom" value="#{dossiersBean.nom}" maxlength="80"/>
+                    </div>
+                    <div class="field">
+                        <h:commandButton id="submit" value="Rechercher" action="#{dossiersBean.rechercher}"
+                                         styleClass="btn"/>
+                    </div>
+                </div>
+            </h:form>
+        </div>
+
+        <div class="card">
+            <ui:fragment rendered="#{empty dossiersBean.patients}">
+                <p class="empty">Aucun patient trouvé.</p>
+            </ui:fragment>
+
+            <ui:fragment rendered="#{not empty dossiersBean.patients}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Âge</th>
+                        <th>Né(e) le</th>
+                        <th>Ville</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <ui:repeat value="#{dossiersBean.patients}" var="p">
+                        <tr>
+                            <td><strong>#{p.prenom} #{p.nom}</strong></td>
+                            <td>#{dossiersBean.age(p)} ans</td>
+                            <td>#{dossiersBean.date(p.dateNaissance)}</td>
+                            <td>#{p.ville}</td>
+                        </tr>
+                    </ui:repeat>
+                    </tbody>
+                </table>
+            </ui:fragment>
+        </div>
+
+    </ui:define>
+</ui:composition>

@@ -131,9 +131,9 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 - [x] Écran patient « Salle d'attente virtuelle » (écran 2)
 - [x] Panneau médecin « Salle d'attente » (écran 3, partie droite)
 
-### 5. Module Dossier patient
+### 5. Module Dossier patient — [plan 05](plans/05-module-dossier-patient.md)
 
-- [ ] Écran médecin « Dossiers patients » (liste + recherche)
+- [x] Écran médecin « Dossiers patients » (liste + recherche)
 - [ ] Écran Dossier patient (écran 4) : en-tête + onglets
 - [ ] Modifier les informations médicales du dossier
 - [ ] Consultation : saisir diagnostic et compte rendu
