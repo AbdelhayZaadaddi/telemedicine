@@ -43,6 +43,7 @@ public class AgendaService {
         return salleAttenteRepository.findFile(currentUser.getId(), maintenant.toLocalDate()).stream()
                 .map(s -> new LigneAttente(
                         s.getRendezVous().getId(),
+                        s.getRendezVous().getPatient().getId(),
                         s.getRendezVous().getPatient().getPrenom(),
                         s.getRendezVous().getPatient().getNom(),
                         s.getHeureArrivee().format(heure),

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!-- A patient's medical record (screen 4), for the doctor -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:param name="activeMenu" value="dossiers"/>
+    <ui:define name="title">#{dossierBean.fiche.patient().prenom} #{dossierBean.fiche.patient().nom}</ui:define>
+    <ui:define name="subtitle">#{dossierBean.fiche.patient().sexe eq 'F' ? 'Femme' : 'Homme'} · #{dossierBean.fiche.age()} ans · né(e) le #{dossierBean.fiche.dateNaissance()} · #{dossierBean.fiche.patient().ville}</ui:define>
+
+    <ui:define name="content">
+        <h:messages globalOnly="true" styleClass="messages" infoClass="message-info" errorClass="message-error"/>
+
+        <nav class="tabs">
+            <h:link outcome="dossier" value="Résumé" styleClass="#{dossierBean.onglet eq 'resume' ? 'active' : ''}">
+                <f:param name="patient" value="#{dossierBean.fiche.patient().id}"/>
+                <f:param name="onglet" value="resume"/>
+            </h:link>
+            <h:link outcome="dossier" value="Consultations" styleClass="#{dossierBean.onglet eq 'consultations' ? 'active' : ''}">
+                <f:param name="patient" value="#{dossierBean.fiche.patient().id}"/>
+                <f:param name="onglet" value="consultations"/>
+            </h:link>
+            <h:link outcome="dossier" value="Documents" styleClass="#{dossierBean.onglet eq 'documents' ? 'active' : ''}">
+                <f:param name="patient" value="#{dossierBean.fiche.patient().id}"/>
+                <f:param name="onglet" value="documents"/>
+            </h:link>
+        </nav>
+
+        <ui:include src="/WEB-INF/templates/dossier-contenu.xhtml">
+            <ui:param name="fiche" value="#{dossierBean.fiche}"/>
+            <ui:param name="onglet" value="#{dossierBean.onglet}"/>
+        </ui:include>
+    </ui:define>
+</ui:composition>

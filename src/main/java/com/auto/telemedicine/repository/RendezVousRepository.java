@@ -43,6 +43,17 @@ public class RendezVousRepository extends GenericRepository<RendezVous, Long> {
                 .getResultList();
     }
 
+    // true if this patient has an appointment (not cancelled) with this doctor
+    public boolean existeEntre(Long medecinId, Long patientId) {
+        return em.createQuery(
+                        "SELECT COUNT(r) FROM RendezVous r WHERE r.medecin.id = :medecinId "
+                                + "AND r.patient.id = :patientId "
+                                + "AND r.statut <> com.auto.telemedicine.entity.enums.StatutRdv.ANNULE", Long.class)
+                .setParameter("medecinId", medecinId)
+                .setParameter("patientId", patientId)
+                .getSingleResult() > 0;
+    }
+
     // Sends the pending changes to the database now
     public void flush() {
         em.flush();

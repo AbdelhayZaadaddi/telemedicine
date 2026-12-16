@@ -96,6 +96,8 @@
                             <strong>#{p.prenom()} #{p.nom()}</strong>
                             <span class="empty">Arrivé à #{p.arrivee()} · attend depuis #{p.attenteMinutes()} min</span>
                         </div>
+                        <a class="btn btn-small btn-secondary"
+                           href="#{request.contextPath}/medecin/dossier.xhtml?patient=#{p.patientId()}">Voir le dossier</a>
                         <h:commandButton value="Appeler le patient" action="#{agendaBean.appeler(p.rendezVousId())}"
                                          styleClass="btn btn-small"/>
                     </div>

@@ -598,9 +598,38 @@ a.slot:hover {
     flex: 1;
     min-width: 170px; /* the button goes to the next line instead of squeezing the name */
 }
-.queue-row .btn {
+.queue-row a.btn {
     margin-left: auto;
 }
 @media (max-width: 900px) {
     .agenda-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- Medical record ---------- */
+.tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+.tabs a {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--text-light);
+}
+.tabs a.active {
+    background: var(--card);
+    color: inherit;
+    font-weight: 700;
+}
+.history-row {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 0;
+    border-top: 1px solid var(--border);
+}
+.report {
+    margin: 6px 0 0;
+    white-space: pre-line;
 }

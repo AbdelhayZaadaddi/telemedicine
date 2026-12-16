@@ -2,6 +2,7 @@
 <!-- The doctor's patients (reserved to MEDECIN in web.xml) -->
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
                 xmlns:ui="jakarta.faces.facelets"
                 template="/WEB-INF/templates/layout.xhtml">
 
@@ -44,7 +45,11 @@
                     <tbody>
                     <ui:repeat value="#{dossiersBean.patients}" var="p">
                         <tr>
-                            <td><strong>#{p.prenom} #{p.nom}</strong></td>
+                            <td><strong>
+                                <h:link outcome="dossier" value="#{p.prenom} #{p.nom}">
+                                    <f:param name="patient" value="#{p.id}"/>
+                                </h:link>
+                            </strong></td>
                             <td>#{dossiersBean.age(p)} ans</td>
                             <td>#{dossiersBean.date(p.dateNaissance)}</td>
                             <td>#{p.ville}</td>

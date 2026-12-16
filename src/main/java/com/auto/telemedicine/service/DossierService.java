@@ -1,12 +1,22 @@
 package com.auto.telemedicine.service;
 
+import com.auto.telemedicine.entity.DossierMedical;
 import com.auto.telemedicine.entity.Patient;
+import com.auto.telemedicine.repository.ConsultationRepository;
+import com.auto.telemedicine.repository.DocumentMedicalRepository;
+import com.auto.telemedicine.repository.DossierMedicalRepository;
+import com.auto.telemedicine.repository.PatientRepository;
 import com.auto.telemedicine.repository.RendezVousRepository;
+import com.auto.telemedicine.security.AccesRefuseException;
 import com.auto.telemedicine.security.CurrentUser;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 // Medical records
@@ -19,6 +29,53 @@ public class DossierService {
 
     @Inject
     private RendezVousRepository rendezVousRepository;
+
+    @Inject
+    private PatientRepository patientRepository;
+
+    @Inject
+    private DossierMedicalRepository dossierMedicalRepository;
+
+    @Inject
+    private ConsultationRepository consultationRepository;
+
+    @Inject
+    private DocumentMedicalRepository documentMedicalRepository;
+
+    // Doctor: the record of one of their patients
+    public FicheDossier dossierDe(Long patientId) {
+        currentUser.exigerMedecin();
+        if (patientId == null || !rendezVousRepository.existeEntre(currentUser.getId(), patientId)) {
+            throw new AccesRefuseException("Ce patient n'est pas suivi par vous");
+        }
+        return fiche(patientRepository.findById(patientId));
+    }
+
+    private FicheDossier fiche(Patient patient) {
+        DateTimeFormatter jour = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        DossierMedical dossier = dossierMedicalRepository.findByPatient(patient.getId());
+        List<FicheDossier.ConsultationLigne> consultations = List.of();
+        List<FicheDossier.DocumentLigne> documents = List.of();
+        if (dossier != null) {
+            consultations = consultationRepository.findByDossier(dossier.getId()).stream()
+                    .map(c -> new FicheDossier.ConsultationLigne(
+                            c.getRendezVous().getId(),
+                            c.getDebut().format(jour),
+                            "Dr " + c.getRendezVous().getMedecin().getPrenom() + " "
+                                    + c.getRendezVous().getMedecin().getNom(),
+                            c.getDiagnostic(),
+                            c.getCompteRendu(),
+                            c.getFin() == null ? 0 : Duration.between(c.getDebut(), c.getFin()).toMinutes(),
+                            c.getFin() != null))
+                    .toList();
+            documents = documentMedicalRepository.findByDossier(dossier.getId()).stream()
+                    .map(d -> new FicheDossier.DocumentLigne(d.getId(), d.getNomFichier(), d.getType().name(),
+                            d.getDateAjout().format(jour)))
+                    .toList();
+        }
+        return new FicheDossier(patient, Period.between(patient.getDateNaissance(), LocalDate.now()).getYears(),
+                patient.getDateNaissance().format(jour), dossier, consultations, documents);
+    }
 
     // The patients of the logged-in doctor, optionally filtered by name
     public List<Patient> mesPatients(String nom) {

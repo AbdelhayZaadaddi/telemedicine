@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!-- Content of a medical record. Parameters: fiche (FicheDossier), onglet -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets">
+
+    <ui:fragment rendered="#{onglet eq 'resume'}">
+        <div class="card">
+            <h2>Informations médicales</h2>
+            <p><strong>Groupe sanguin :</strong> #{empty fiche.dossier().groupeSanguin ? 'Non renseigné' : fiche.dossier().groupeSanguin}</p>
+            <p><strong>Allergies :</strong>
+                <span class="#{empty fiche.dossier().allergies ? 'empty' : 'badge badge-abandon'}">#{empty fiche.dossier().allergies ? 'Aucune renseignée' : fiche.dossier().allergies}</span></p>
+            <p><strong>Antécédents :</strong> #{empty fiche.dossier().antecedents ? 'Aucun renseigné' : fiche.dossier().antecedents}</p>
+            <p><strong>Traitements en cours :</strong> #{empty fiche.dossier().traitementsEnCours ? 'Aucun renseigné' : fiche.dossier().traitementsEnCours}</p>
+        </div>
+    </ui:fragment>
+
+    <ui:fragment rendered="#{onglet eq 'resume' or onglet eq 'consultations'}">
+        <div class="card">
+            <h2>Consultations</h2>
+            <ui:fragment rendered="#{empty fiche.consultations()}">
+                <p class="empty">Aucune consultation.</p>
+            </ui:fragment>
+            <ui:repeat value="#{fiche.consultations()}" var="c">
+                <div class="history-row">
+                    <strong>#{empty c.diagnostic() ? 'Consultation' : c.diagnostic()}</strong>
+                    <span class="empty">#{c.date()} · #{c.medecin()} · #{c.terminee() ? c.dureeMin() : 'en cours'} #{c.terminee() ? 'min' : ''}</span>
+                    <p class="report">#{c.compteRendu()}</p>
+                </div>
+            </ui:repeat>
+        </div>
+    </ui:fragment>
+
+    <ui:fragment rendered="#{onglet eq 'resume' or onglet eq 'documents'}">
+        <div class="card">
+            <h2>Documents</h2>
+            <ui:fragment rendered="#{empty fiche.documents()}">
+                <p class="empty">Aucun document.</p>
+            </ui:fragment>
+            <ui:repeat value="#{fiche.documents()}" var="d">
+                <div class="history-row">
+                    <strong>#{d.nom()}</strong>
+                    <span class="empty">#{d.type()} · #{d.date()}</span>
+                </div>
+            </ui:repeat>
+        </div>
+    </ui:fragment>
+</ui:composition>
