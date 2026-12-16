@@ -148,10 +148,10 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 - [x] Génération PDF de l'ordonnance + téléchargement patient
 - [x] Écran médecin « Ordonnances » (historique)
 
-### 7. Administration
+### 7. Administration — [plan 07](plans/07-administration.md)
 
 - [ ] Admin : gérer les utilisateurs
-- [ ] Admin : gérer les spécialités
+- [x] Admin : gérer les spécialités
 - [ ] Admin : gérer le catalogue des médicaments
 
 ### 8. Tests, docs & livraison
