@@ -6,6 +6,7 @@ import com.auto.telemedicine.entity.enums.StatutRdv;
 import com.auto.telemedicine.service.AgendaService;
 import com.auto.telemedicine.service.ConsultationService;
 import com.auto.telemedicine.service.LigneAgenda;
+import com.auto.telemedicine.service.LigneAttente;
 import jakarta.annotation.PostConstruct;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -60,12 +61,38 @@ public class AgendaBean implements Serializable {
 
     // The patient is in the waiting room today
     public boolean appelable(RendezVous r) {
-        return r.getStatut() == StatutRdv.CONFIRME && r.getDateHeure().toLocalDate().equals(LocalDate.now())
-                && consultationService.statutAttente(r.getId()) == StatutAttente.EN_ATTENTE;
+        return attenteAujourdhui(r) == StatutAttente.EN_ATTENTE;
     }
 
     public boolean enCours(RendezVous r) {
         return r.getStatut() == StatutRdv.EN_COURS;
+    }
+
+    public List<LigneAttente> getSalleAttente() {
+        return agendaService.salleAttente();
+    }
+
+    // Status shown in the agenda: more precise than the appointment's while the patient waits
+    public String libelleLigne(RendezVous r) {
+        StatutAttente attente = attenteAujourdhui(r);
+        if (attente == StatutAttente.EN_ATTENTE) {
+            return "En salle d'attente";
+        }
+        return attente == StatutAttente.APPELE ? "Appelé" : libelle(r.getStatut());
+    }
+
+    public String classeLigne(RendezVous r) {
+        StatutAttente attente = attenteAujourdhui(r);
+        if (attente == StatutAttente.EN_ATTENTE) {
+            return "badge-en-attente";
+        }
+        return attente == StatutAttente.APPELE ? "badge-appele" : classeBadge(r.getStatut());
+    }
+
+    private StatutAttente attenteAujourdhui(RendezVous r) {
+        return r.getStatut() == StatutRdv.CONFIRME && r.getDateHeure().toLocalDate().equals(LocalDate.now())
+                ? consultationService.statutAttente(r.getId())
+                : null;
     }
 
     public void appeler(Long id) {

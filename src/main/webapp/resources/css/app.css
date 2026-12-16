@@ -570,3 +570,37 @@ a.slot:hover {
     width: 100%;
     border-radius: 8px;
 }
+
+/* ---------- Doctor agenda and waiting room panel ---------- */
+.agenda-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+    align-items: start;
+}
+.queue-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+}
+.queue-row .avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+}
+.queue-name {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 170px; /* the button goes to the next line instead of squeezing the name */
+}
+.queue-row .btn {
+    margin-left: auto;
+}
+@media (max-width: 900px) {
+    .agenda-grid { grid-template-columns: 1fr; }
+}

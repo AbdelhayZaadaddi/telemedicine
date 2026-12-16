@@ -7,15 +7,16 @@
 
     <ui:param name="activeMenu" value="agenda"/>
     <ui:define name="title">Agenda</ui:define>
-    <ui:define name="subtitle">#{agendaBean.titre} · #{agendaBean.nombreRendezVous} rendez-vous</ui:define>
+    <ui:define name="subtitle">#{agendaBean.titre} · #{agendaBean.nombreRendezVous} rendez-vous · #{agendaBean.salleAttente.size()} en attente</ui:define>
 
     <ui:define name="content">
         <h:outputScript library="js" name="temps-reel.js" target="head"/>
 
         <h:messages globalOnly="true" styleClass="messages" infoClass="message-info" errorClass="message-error"/>
 
-        <div class="card">
-            <h:form id="agendaForm">
+        <h:form id="agendaForm">
+            <div class="agenda-grid">
+            <div class="card">
                 <!-- pressed by temps-reel.js; keeps the day shown -->
                 <h:commandButton id="actualiser" value="Actualiser" style="display: none"/>
 
@@ -50,7 +51,7 @@
                                 <ui:fragment rendered="#{not empty l.rendezVous()}">
                                     <td>#{l.rendezVous().patient.prenom} #{l.rendezVous().patient.nom}</td>
                                     <td>#{l.rendezVous().motif}</td>
-                                    <td><span class="badge #{agendaBean.classeBadge(l.rendezVous().statut)}">#{agendaBean.libelle(l.rendezVous().statut)}</span></td>
+                                    <td><span class="badge #{agendaBean.classeLigne(l.rendezVous())}">#{agendaBean.libelleLigne(l.rendezVous())}</span></td>
                                     <td class="actions">
                                         <h:commandButton value="Appeler" action="#{agendaBean.appeler(l.rendezVous().id)}"
                                                          rendered="#{agendaBean.appelable(l.rendezVous())}"
@@ -80,8 +81,28 @@
                         </tbody>
                     </table>
                 </ui:fragment>
-            </h:form>
-        </div>
+            </div>
+
+            <div class="card">
+                <h2>Salle d'attente <span class="badge badge-en-attente">#{agendaBean.salleAttente.size()} en attente</span></h2>
+                <ui:fragment rendered="#{empty agendaBean.salleAttente}">
+                    <p class="empty">Personne n'attend pour le moment.</p>
+                </ui:fragment>
+                <ui:repeat value="#{agendaBean.salleAttente}" var="p" varStatus="etat">
+                    <div class="queue-row">
+                        <strong>##{etat.index + 1}</strong>
+                        <span class="avatar">#{p.initiales()}</span>
+                        <div class="queue-name">
+                            <strong>#{p.prenom()} #{p.nom()}</strong>
+                            <span class="empty">Arrivé à #{p.arrivee()} · attend depuis #{p.attenteMinutes()} min</span>
+                        </div>
+                        <h:commandButton value="Appeler le patient" action="#{agendaBean.appeler(p.rendezVousId())}"
+                                         styleClass="btn btn-small"/>
+                    </div>
+                </ui:repeat>
+            </div>
+            </div>
+        </h:form>
 
         <script>ecouterSalleAttente('#{request.contextPath}', 'agendaForm:actualiser');</script>
     </ui:define>
