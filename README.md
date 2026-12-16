@@ -158,6 +158,6 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 
 - [x] Gestion des erreurs et validation homogènes
 - [x] Tests unitaires des règles métier
-- [ ] Tests d'intégration / scénarios de bout en bout
+- [x] Tests d'intégration / scénarios de bout en bout
 - [ ] Mettre à jour le README et la documentation
 - [ ] Préparer la démo et la soutenance
