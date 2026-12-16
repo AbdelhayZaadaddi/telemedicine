@@ -157,7 +157,7 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 ### 8. Tests, docs & livraison — [plan 08](plans/08-tests-docs.md)
 
 - [x] Gestion des erreurs et validation homogènes
-- [ ] Tests unitaires des règles métier
+- [x] Tests unitaires des règles métier
 - [ ] Tests d'intégration / scénarios de bout en bout
 - [ ] Mettre à jour le README et la documentation
 - [ ] Préparer la démo et la soutenance

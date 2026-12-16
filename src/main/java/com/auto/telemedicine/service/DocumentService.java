@@ -120,7 +120,7 @@ public class DocumentService {
     }
 
     // "C:\\docs\\bilan.pdf" -> "bilan.pdf", at most 200 characters
-    private static String nomPropre(String nom) {
+    static String nomPropre(String nom) {
         String propre = nom == null ? "" : nom.substring(Math.max(nom.lastIndexOf('/'), nom.lastIndexOf('\\')) + 1);
         propre = propre.replaceAll("[\\p{Cntrl}\"]", "").trim();
         if (propre.isEmpty()) {

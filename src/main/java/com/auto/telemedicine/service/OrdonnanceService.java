@@ -79,16 +79,8 @@ public class OrdonnanceService {
         if (medicament == null) {
             throw new IllegalArgumentException("Médicament inconnu");
         }
-        String nom = medicament.getDenomination();
-        if (demandee.posologie() == null || demandee.posologie().isBlank()) {
-            throw new IllegalArgumentException(nom + " : indiquez la posologie");
-        }
-        if (demandee.dureeJours() == null || demandee.dureeJours() < 1 || demandee.dureeJours() > 365) {
-            throw new IllegalArgumentException(nom + " : la durée doit être entre 1 et 365 jours");
-        }
-        if (demandee.quantite() == null || demandee.quantite() < 1 || demandee.quantite() > 100) {
-            throw new IllegalArgumentException(nom + " : la quantité doit être entre 1 et 100");
-        }
+        ReglesPrescription.verifier(medicament.getDenomination(), demandee.posologie(),
+                demandee.dureeJours(), demandee.quantite());
         LigneOrdonnance ligne = new LigneOrdonnance();
         ligne.setMedicament(medicament);
         ligne.setPosologie(demandee.posologie().trim());
