@@ -12,6 +12,7 @@ import com.auto.telemedicine.repository.SalleAttenteRepository;
 import com.auto.telemedicine.security.AccesRefuseException;
 import com.auto.telemedicine.security.CurrentUser;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
@@ -40,6 +41,9 @@ public class ConsultationService {
     @Inject
     private DossierMedicalRepository dossierMedicalRepository;
 
+    @Inject
+    private Event<SalleAttenteChangee> salleChangee;
+
     // Doctor: one patient at a time
     public void appeler(Long rendezVousId) {
         RendezVous rdv = monRendezVousDeMedecin(rendezVousId);
@@ -47,6 +51,7 @@ public class ConsultationService {
             throw new IllegalArgumentException("Terminez d'abord la consultation du patient déjà appelé");
         }
         entreeDe(rendezVousId).appeler();
+        salleChangee.fire(new SalleAttenteChangee());
     }
 
     // Patient: answers the call
@@ -60,6 +65,7 @@ public class ConsultationService {
         consultation.setDossier(dossierDe(rdv));
         consultation.setDebut(LocalDateTime.now());
         consultationRepository.create(consultation);
+        salleChangee.fire(new SalleAttenteChangee());
     }
 
     // Doctor: ends the consultation
@@ -68,6 +74,7 @@ public class ConsultationService {
         rdv.terminer();
         entreeDe(rendezVousId).terminer();
         consultationRepository.findByRendezVous(rendezVousId).setFin(LocalDateTime.now());
+        salleChangee.fire(new SalleAttenteChangee());
     }
 
     // Doctor: where the patient is, or null if they never joined the waiting room

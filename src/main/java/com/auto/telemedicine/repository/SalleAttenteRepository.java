@@ -25,6 +25,21 @@ public class SalleAttenteRepository extends GenericRepository<SalleAttente, Long
                 .orElse(null);
     }
 
+    // Today's entries where this patient is still waiting or just called
+    public List<SalleAttente> findEnAttente(String emailPatient, LocalDate jour) {
+        LocalDateTime debut = jour.atStartOfDay();
+        return em.createQuery(
+                        "SELECT s FROM SalleAttente s WHERE s.rendezVous.patient.email = :email "
+                                + "AND s.statut IN (com.auto.telemedicine.entity.enums.StatutAttente.EN_ATTENTE, "
+                                + "com.auto.telemedicine.entity.enums.StatutAttente.APPELE) "
+                                + "AND s.rendezVous.dateHeure >= :debut AND s.rendezVous.dateHeure < :fin",
+                        SalleAttente.class)
+                .setParameter("email", emailPatient)
+                .setParameter("debut", debut)
+                .setParameter("fin", debut.plusDays(1))
+                .getResultList();
+    }
+
     // true if the doctor already called a patient and the consultation is not over
     public boolean estOccupe(Long medecinId, LocalDate jour) {
         LocalDateTime debut = jour.atStartOfDay();

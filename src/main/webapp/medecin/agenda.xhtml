@@ -10,11 +10,15 @@
     <ui:define name="subtitle">#{agendaBean.titre} · #{agendaBean.nombreRendezVous} rendez-vous</ui:define>
 
     <ui:define name="content">
+        <h:outputScript library="js" name="temps-reel.js" target="head"/>
 
         <h:messages globalOnly="true" styleClass="messages" infoClass="message-info" errorClass="message-error"/>
 
         <div class="card">
             <h:form id="agendaForm">
+                <!-- pressed by temps-reel.js; keeps the day shown -->
+                <h:commandButton id="actualiser" value="Actualiser" style="display: none"/>
+
                 <div class="day-nav">
                     <h:commandButton id="precedent" value="← Jour précédent" action="#{agendaBean.precedent}"
                                      styleClass="btn btn-small btn-secondary"/>
@@ -79,5 +83,6 @@
             </h:form>
         </div>
 
+        <script>ecouterSalleAttente('#{request.contextPath}', 'agendaForm:actualiser');</script>
     </ui:define>
 </ui:composition>

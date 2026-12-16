@@ -60,6 +60,17 @@
 
     <security-constraint>
         <web-resource-collection>
+            <web-resource-name>Waiting room WebSocket</web-resource-name>
+            <url-pattern>/ws/*</url-pattern>
+        </web-resource-collection>
+        <auth-constraint>
+            <role-name>PATIENT</role-name>
+            <role-name>MEDECIN</role-name>
+        </auth-constraint>
+    </security-constraint>
+
+    <security-constraint>
+        <web-resource-collection>
             <web-resource-name>Admin pages</web-resource-name>
             <url-pattern>/admin/*</url-pattern>
         </web-resource-collection>

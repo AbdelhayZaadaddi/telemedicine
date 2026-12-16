@@ -11,6 +11,7 @@
 
     <ui:define name="content">
         <h:outputScript library="js" name="materiel.js" target="head"/>
+        <h:outputScript library="js" name="temps-reel.js" target="head"/>
 
         <h:messages globalOnly="true" styleClass="messages" errorClass="message-error"/>
 
@@ -87,5 +88,7 @@
                 </div>
             </div>
         </ui:fragment>
+
+        <script>ecouterSalleAttente('#{request.contextPath}', 'attenteForm:actualiser');</script>
     </ui:define>
 </ui:composition>

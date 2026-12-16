@@ -127,7 +127,7 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 
 - [x] Service salle d'attente : rejoindre / position / quitter
 - [x] Appeler le patient (médecin) → démarrage de la consultation
-- [ ] WebSocket temps réel pour la salle d'attente
+- [x] WebSocket temps réel pour la salle d'attente
 - [x] Écran patient « Salle d'attente virtuelle » (écran 2)
 - [ ] Panneau médecin « Salle d'attente » (écran 3, partie droite)
 

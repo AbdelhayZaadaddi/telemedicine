@@ -9,9 +9,11 @@ import com.auto.telemedicine.repository.SalleAttenteRepository;
 import com.auto.telemedicine.security.AccesRefuseException;
 import com.auto.telemedicine.security.CurrentUser;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -31,6 +33,9 @@ public class SalleAttenteService {
 
     @Inject
     private SalleAttenteRepository salleAttenteRepository;
+
+    @Inject
+    private Event<SalleAttenteChangee> salleChangee;
 
     // true from 15 minutes before the appointment until its end
     public static boolean estOuverte(LocalDateTime debutRdv, int dureeMin, LocalDateTime maintenant) {
@@ -55,6 +60,7 @@ public class SalleAttenteService {
         } else if (entree.getStatut() == StatutAttente.ABANDON) {
             entree.revenir();
         }
+        salleChangee.fire(new SalleAttenteChangee());
         return etatDe(rdv, entree);
     }
 
@@ -72,6 +78,17 @@ public class SalleAttenteService {
             throw new IllegalArgumentException("Vous n'êtes pas dans la salle d'attente");
         }
         entree.abandonner();
+        salleChangee.fire(new SalleAttenteChangee());
+    }
+
+    // The patient closed the page. Called by the server itself (websocket/Connexions), never
+    // with a value sent by a browser: the email is the one of the closed connection.
+    public void quitterApresDeconnexion(String emailPatient) {
+        List<SalleAttente> entrees = salleAttenteRepository.findEnAttente(emailPatient, LocalDate.now());
+        entrees.forEach(SalleAttente::abandonner);
+        if (!entrees.isEmpty()) {
+            salleChangee.fire(new SalleAttenteChangee());
+        }
     }
 
     private EtatAttente etatDe(RendezVous rdv, SalleAttente entree) {
