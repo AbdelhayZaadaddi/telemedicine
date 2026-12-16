@@ -37,8 +37,10 @@
          Pages outside these folders (index, login) are public. -->
     <security-constraint>
         <web-resource-collection>
-            <web-resource-name>Patient pages</web-resource-name>
+            <web-resource-name>Patient pages and patient API</web-resource-name>
             <url-pattern>/patient/*</url-pattern>
+            <url-pattern>/api/rendez-vous</url-pattern>
+            <url-pattern>/api/rendez-vous/*</url-pattern>
         </web-resource-collection>
         <auth-constraint>
             <role-name>PATIENT</role-name>
