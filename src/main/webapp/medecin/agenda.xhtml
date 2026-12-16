@@ -47,7 +47,15 @@
                                     <td>#{l.rendezVous().patient.prenom} #{l.rendezVous().patient.nom}</td>
                                     <td>#{l.rendezVous().motif}</td>
                                     <td><span class="badge #{agendaBean.classeBadge(l.rendezVous().statut)}">#{agendaBean.libelle(l.rendezVous().statut)}</span></td>
-                                    <td class="actions"></td>
+                                    <td class="actions">
+                                        <h:commandButton value="Confirmer" action="#{agendaBean.confirmer(l.rendezVous().id)}"
+                                                         rendered="#{agendaBean.confirmable(l.rendezVous())}"
+                                                         styleClass="btn btn-small"/>
+                                        <h:commandButton value="Absent" action="#{agendaBean.marquerAbsent(l.rendezVous().id)}"
+                                                         rendered="#{agendaBean.absentPossible(l.rendezVous())}"
+                                                         styleClass="btn btn-small btn-danger"
+                                                         onclick="return confirm('Marquer ce patient absent ?');"/>
+                                    </td>
                                 </ui:fragment>
                                 <ui:fragment rendered="#{empty l.rendezVous()}">
                                     <td class="empty" colspan="4">Disponible</td>

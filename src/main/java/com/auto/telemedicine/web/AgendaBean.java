@@ -1,15 +1,19 @@
 package com.auto.telemedicine.web;
 
+import com.auto.telemedicine.entity.RendezVous;
 import com.auto.telemedicine.entity.enums.StatutRdv;
 import com.auto.telemedicine.service.AgendaService;
 import com.auto.telemedicine.service.LigneAgenda;
 import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
@@ -38,6 +42,35 @@ public class AgendaBean implements Serializable {
 
     public void suivant() {
         jour = jour.plusDays(1);
+    }
+
+    public boolean confirmable(RendezVous r) {
+        return r.getStatut() == StatutRdv.PLANIFIE;
+    }
+
+    public boolean absentPossible(RendezVous r) {
+        return (r.getStatut() == StatutRdv.PLANIFIE || r.getStatut() == StatutRdv.CONFIRME)
+                && !r.getDateHeure().isAfter(LocalDateTime.now());
+    }
+
+    public void confirmer(Long id) {
+        executer(() -> agendaService.confirmer(id), "Rendez-vous confirmé.");
+    }
+
+    public void marquerAbsent(Long id) {
+        executer(() -> agendaService.marquerAbsent(id), "Patient marqué absent.");
+    }
+
+    // Runs an action and shows its result; the page stays on the same day
+    private void executer(Runnable action, String succes) {
+        FacesMessage message;
+        try {
+            action.run();
+            message = new FacesMessage(FacesMessage.SEVERITY_INFO, succes, null);
+        } catch (IllegalArgumentException e) {
+            message = new FacesMessage(FacesMessage.SEVERITY_ERROR, e.getMessage(), null);
+        }
+        FacesContext.getCurrentInstance().addMessage(null, message);
     }
 
     public List<LigneAgenda> getLignes() {
