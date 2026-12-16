@@ -34,6 +34,45 @@ public class SalleAttente {
     public SalleAttente() {
     }
 
+    // ----- Life cycle -----
+    //   EN_ATTENTE -> APPELE -> EN_CONSULTATION -> TERMINE
+    //   EN_ATTENTE or APPELE -> ABANDON -> EN_ATTENTE (the patient comes back)
+
+    public void appeler() {
+        changerStatut(StatutAttente.APPELE, "appeler", StatutAttente.EN_ATTENTE);
+        heureAppel = LocalDateTime.now();
+    }
+
+    public void entrerEnConsultation() {
+        changerStatut(StatutAttente.EN_CONSULTATION, "faire entrer", StatutAttente.APPELE);
+    }
+
+    public void terminer() {
+        changerStatut(StatutAttente.TERMINE, "terminer", StatutAttente.EN_CONSULTATION);
+    }
+
+    public void abandonner() {
+        changerStatut(StatutAttente.ABANDON, "quitter la salle d'attente pour", StatutAttente.EN_ATTENTE,
+                StatutAttente.APPELE);
+    }
+
+    // Joining again after leaving: back to the end of the queue
+    public void revenir() {
+        changerStatut(StatutAttente.EN_ATTENTE, "faire revenir", StatutAttente.ABANDON);
+        heureArrivee = LocalDateTime.now();
+        heureAppel = null;
+    }
+
+    private void changerStatut(StatutAttente nouveau, String action, StatutAttente... autorises) {
+        for (StatutAttente autorise : autorises) {
+            if (statut == autorise) {
+                statut = nouveau;
+                return;
+            }
+        }
+        throw new TransitionInvalideException("Impossible de " + action + " un patient au statut " + statut);
+    }
+
     public Long getId() {
         return id;
     }

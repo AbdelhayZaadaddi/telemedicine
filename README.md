@@ -125,7 +125,7 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 
 ### 4. Module Salle d'attente — [plan 04](plans/04-module-salle-attente.md)
 
-- [ ] Service salle d'attente : rejoindre / position / quitter
+- [x] Service salle d'attente : rejoindre / position / quitter
 - [ ] Appeler le patient (médecin) → démarrage de la consultation
 - [ ] WebSocket temps réel pour la salle d'attente
 - [ ] Écran patient « Salle d'attente virtuelle » (écran 2)
