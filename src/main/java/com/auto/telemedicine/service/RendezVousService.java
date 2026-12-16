@@ -5,6 +5,7 @@ import com.auto.telemedicine.entity.RendezVous;
 import com.auto.telemedicine.repository.MedecinRepository;
 import com.auto.telemedicine.repository.PatientRepository;
 import com.auto.telemedicine.repository.RendezVousRepository;
+import com.auto.telemedicine.security.AccesRefuseException;
 import com.auto.telemedicine.security.CurrentUser;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -86,6 +87,27 @@ public class RendezVousService {
         // read the specialty now: the page is drawn after the transaction
         liste.forEach(r -> r.getMedecin().getSpecialite().getLibelle());
         return liste;
+    }
+
+    // Cancels an appointment of the logged-in patient: its slot becomes free again
+    public void annuler(Long rendezVousId) {
+        trouverLeMienAVenir(rendezVousId).annuler();
+    }
+
+    // The appointment must exist, belong to the logged-in patient and not be in the past
+    private RendezVous trouverLeMienAVenir(Long rendezVousId) {
+        currentUser.exigerPatient();
+        RendezVous rdv = rendezVousRepository.findById(rendezVousId);
+        if (rdv == null) {
+            throw new IllegalArgumentException("Rendez-vous introuvable");
+        }
+        if (!rdv.getPatient().getId().equals(currentUser.getId())) {
+            throw new AccesRefuseException("Ce rendez-vous ne vous appartient pas");
+        }
+        if (!rdv.getDateHeure().isAfter(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Ce rendez-vous est déjà passé");
+        }
+        return rdv;
     }
 
     // A patient cannot be with two doctors at the same time

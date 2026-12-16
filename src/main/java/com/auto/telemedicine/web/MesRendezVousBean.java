@@ -4,6 +4,8 @@ import com.auto.telemedicine.entity.RendezVous;
 import com.auto.telemedicine.entity.enums.StatutRdv;
 import com.auto.telemedicine.service.RendezVousService;
 import jakarta.enterprise.context.RequestScoped;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
@@ -47,6 +49,25 @@ public class MesRendezVousBean {
             }
         }
         Collections.reverse(passes);
+    }
+
+    // "Annuler" button: only these two statuses can be cancelled
+    public boolean annulable(RendezVous r) {
+        return (r.getStatut() == StatutRdv.PLANIFIE || r.getStatut() == StatutRdv.CONFIRME)
+                && r.getDateHeure().isAfter(LocalDateTime.now());
+    }
+
+    public String annuler(Long id) {
+        FacesContext context = FacesContext.getCurrentInstance();
+        try {
+            rendezVousService.annuler(id);
+        } catch (IllegalArgumentException e) {
+            context.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, e.getMessage(), null));
+            return null;
+        }
+        context.getExternalContext().getFlash().setKeepMessages(true);
+        context.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Rendez-vous annulé.", null));
+        return "/patient/rendez-vous?faces-redirect=true";
     }
 
     public List<RendezVous> getAVenir() {
