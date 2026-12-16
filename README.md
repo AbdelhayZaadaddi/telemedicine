@@ -150,7 +150,7 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 
 ### 7. Administration — [plan 07](plans/07-administration.md)
 
-- [ ] Admin : gérer les utilisateurs
+- [x] Admin : gérer les utilisateurs
 - [x] Admin : gérer les spécialités
 - [x] Admin : gérer le catalogue des médicaments
 

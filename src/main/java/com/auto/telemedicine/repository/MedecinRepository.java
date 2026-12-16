@@ -15,6 +15,12 @@ public class MedecinRepository extends GenericRepository<Medecin, Long> {
         super(Medecin.class);
     }
 
+    public boolean existeNumeroOrdre(String numeroOrdre) {
+        return em.createQuery("SELECT COUNT(m) FROM Medecin m WHERE m.numeroOrdre = :numero", Long.class)
+                .setParameter("numero", numeroOrdre)
+                .getSingleResult() > 0;
+    }
+
     // Active doctors matching the filters. A null filter is ignored.
     // The values are always given with setParameter (never glued into the query),
     // so what the user types cannot change the query (no SQL injection).

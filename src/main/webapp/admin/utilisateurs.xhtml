@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<!-- User accounts (reserved to ADMIN in web.xml) -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:param name="activeMenu" value="utilisateurs"/>
+    <ui:define name="title">Utilisateurs</ui:define>
+    <ui:define name="subtitle">Comptes des patients, médecins et administrateurs.</ui:define>
+
+    <ui:define name="content">
+        <h:messages globalOnly="true" styleClass="messages" infoClass="message-info" errorClass="message-error"/>
+
+        <!-- Reset the password of the chosen user -->
+        <ui:fragment rendered="#{not empty adminUtilisateurBean.choisi}">
+            <div class="card">
+                <h:form id="motDePasseForm">
+                    <h2>Nouveau mot de passe de #{adminUtilisateurBean.choisi.prenom} #{adminUtilisateurBean.choisi.nom}</h2>
+                    <div class="filters">
+                        <div class="field">
+                            <h:outputLabel for="nouveau" value="Mot de passe (8 caractères minimum)"/>
+                            <h:inputSecret id="nouveau" value="#{adminUtilisateurBean.nouveauMotDePasse}"/>
+                        </div>
+                        <div class="field">
+                            <h:commandButton id="reinitialiser" value="Réinitialiser"
+                                             action="#{adminUtilisateurBean.reinitialiser}" styleClass="btn"/>
+                        </div>
+                        <div class="field">
+                            <h:commandButton id="annuler" value="Annuler" action="#{adminUtilisateurBean.annuler}"
+                                             immediate="true" styleClass="btn btn-secondary"/>
+                        </div>
+                    </div>
+                </h:form>
+            </div>
+        </ui:fragment>
+
+        <div class="card">
+            <h:form id="listeForm">
+                <div class="filters">
+                    <div class="field">
+                        <h:outputLabel for="role" value="Rôle"/>
+                        <h:selectOneMenu id="role" value="#{adminUtilisateurBean.role}">
+                            <f:selectItem itemLabel="Tous" noSelectionOption="true"/>
+                            <f:selectItems value="#{adminUtilisateurBean.roles}"/>
+                        </h:selectOneMenu>
+                    </div>
+                        <div class="field">
+                            <h:outputLabel for="recherche" value="Nom ou email"/>
+                            <h:inputText id="recherche" value="#{adminUtilisateurBean.recherche}"/>
+                        </div>
+                    <div class="field">
+                        <h:commandButton id="rechercher" value="Rechercher" action="#{adminUtilisateurBean.rechercher}"
+                                         styleClass="btn btn-secondary"/>
+                    </div>
+                </div>
+
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Email</th>
+                        <th>Rôle</th>
+                        <th>Compte</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <ui:repeat value="#{adminUtilisateurBean.utilisateurs}" var="u">
+                        <tr>
+                            <td><strong>#{u.prenom} #{u.nom}</strong></td>
+                            <td>#{u.email}</td>
+                            <td>#{u.role}</td>
+                            <td><span class="badge #{u.actif ? 'badge-en-consultation' : 'badge-abandon'}">#{u.actif ? 'Actif' : 'Désactivé'}</span></td>
+                            <td class="actions">
+                                <h:commandButton value="#{u.actif ? 'Désactiver' : 'Activer'}"
+                                                 action="#{adminUtilisateurBean.changerActivation(u.id)}"
+                                                 rendered="#{u.id ne currentUser.id}"
+                                                 styleClass="btn btn-small btn-secondary"/>
+                                <h:commandButton value="Mot de passe" action="#{adminUtilisateurBean.choisir(u)}"
+                                                 styleClass="btn btn-small btn-secondary"/>
+                            </td>
+                        </tr>
+                    </ui:repeat>
+                    </tbody>
+                </table>
+            </h:form>
+        </div>
+
+        <div class="card">
+            <h2>Créer un compte médecin</h2>
+            <h:form id="medecinForm">
+                <div class="filters">
+                        <div class="field">
+                            <h:outputLabel for="prenom" value="Prénom"/>
+                            <h:inputText id="prenom" value="#{adminUtilisateurBean.medecin.prenom}" maxlength="80"/>
+                        </div>
+                        <div class="field">
+                            <h:outputLabel for="nom" value="Nom"/>
+                            <h:inputText id="nom" value="#{adminUtilisateurBean.medecin.nom}" maxlength="80"/>
+                        </div>
+                        <div class="field">
+                            <h:outputLabel for="email" value="Email"/>
+                            <h:inputText id="email" value="#{adminUtilisateurBean.medecin.email}" maxlength="150"/>
+                        </div>
+                        <div class="field">
+                            <h:outputLabel for="numeroOrdre" value="Numéro d'ordre"/>
+                            <h:inputText id="numeroOrdre" value="#{adminUtilisateurBean.medecin.numeroOrdre}" maxlength="30"/>
+                        </div>
+                        <div class="field">
+                            <h:outputLabel for="specialite" value="Spécialité"/>
+                            <h:selectOneMenu id="specialite" value="#{adminUtilisateurBean.specialiteId}">
+                                <f:selectItem itemLabel="Choisir…" noSelectionOption="true"/>
+                                <f:selectItems value="#{adminUtilisateurBean.specialites}" var="s"
+                                               itemValue="#{s.id}" itemLabel="#{s.libelle}"/>
+                            </h:selectOneMenu>
+                        </div>
+                        <div class="field">
+                            <h:outputLabel for="tarif" value="Tarif (DH)"/>
+                            <h:inputText id="tarif" value="#{adminUtilisateurBean.medecin.tarif}" converterMessage="Tarif invalide"/>
+                        </div>
+                        <div class="field">
+                            <h:outputLabel for="motDePasse" value="Mot de passe initial"/>
+                            <h:inputSecret id="motDePasse" value="#{adminUtilisateurBean.motDePasse}"/>
+                        </div>
+                </div>
+                <div class="field">
+                    <h:outputLabel for="biographie" value="Biographie"/>
+                    <h:inputTextarea id="biographie" value="#{adminUtilisateurBean.medecin.biographie}" rows="3">
+                        <f:validateLength maximum="2000"/>
+                    </h:inputTextarea>
+                    <h:message for="biographie" styleClass="field-error"/>
+                </div>
+                <h:commandButton id="creer" value="Créer le compte" action="#{adminUtilisateurBean.creerMedecin}"
+                                 styleClass="btn"/>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

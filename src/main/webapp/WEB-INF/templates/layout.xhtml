@@ -52,7 +52,7 @@
 
             <ui:fragment rendered="#{currentUser.admin}">
                 <nav class="menu">
-                    <a href="#" class="#{activeMenu eq 'utilisateurs' ? 'active' : ''}">Utilisateurs</a>
+                    <a href="#{request.contextPath}/admin/utilisateurs.xhtml" class="#{activeMenu eq 'utilisateurs' ? 'active' : ''}">Utilisateurs</a>
                     <a href="#{request.contextPath}/admin/specialites.xhtml" class="#{activeMenu eq 'specialites' ? 'active' : ''}">Spécialités</a>
                     <a href="#{request.contextPath}/admin/medicaments.xhtml" class="#{activeMenu eq 'medicaments' ? 'active' : ''}">Médicaments</a>
                 </nav>
