@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- Move an appointment: pick a date, then a free slot of the same doctor -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:param name="activeMenu" value="mesRdv"/>
+    <ui:define name="title">Reporter un rendez-vous</ui:define>
+    <ui:define name="subtitle">Choisissez un nouveau créneau avec le même médecin.</ui:define>
+
+    <ui:define name="content">
+
+        <h:messages globalOnly="true" styleClass="messages" errorClass="message-error"/>
+
+        <ui:fragment rendered="#{empty reportBean.rendezVous}">
+            <p class="empty">Ce rendez-vous ne peut pas être reporté.</p>
+        </ui:fragment>
+
+        <ui:fragment rendered="#{not empty reportBean.rendezVous}">
+            <div class="card summary">
+                <h2>Dr #{reportBean.rendezVous.medecin.prenom} #{reportBean.rendezVous.medecin.nom}</h2>
+
+                <h:form id="reportForm">
+                    <div class="field">
+                        <h:outputLabel for="date" value="Nouvelle date"/>
+                        <h:inputText id="date" value="#{reportBean.date}" converterMessage="Date invalide">
+                            <f:passThroughAttribute name="type" value="date"/>
+                            <f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/>
+                        </h:inputText>
+                    </div>
+                    <h:commandButton id="voir" value="Voir les créneaux" action="#{reportBean.voir}"
+                                     styleClass="btn btn-secondary"/>
+
+                    <p class="slots-title">Créneaux libres</p>
+                    <div class="slots">
+                        <ui:repeat value="#{reportBean.creneauxLibres}" var="c">
+                            <h:commandButton value="#{c.heure()}" action="#{reportBean.reporter(c.heure())}"
+                                             styleClass="slot slot-button"/>
+                        </ui:repeat>
+                    </div>
+                    <ui:fragment rendered="#{empty reportBean.creneauxLibres}">
+                        <p class="empty">Aucun créneau libre ce jour.</p>
+                    </ui:fragment>
+                </h:form>
+            </div>
+        </ui:fragment>
+
+    </ui:define>
+</ui:composition>

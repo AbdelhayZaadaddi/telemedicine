@@ -524,3 +524,10 @@ a.slot:hover {
     width: 100%;
     box-sizing: border-box;
 }
+.slot-button {
+    background: transparent;
+    cursor: pointer;
+}
+.slot-button:hover {
+    background: var(--primary-light);
+}

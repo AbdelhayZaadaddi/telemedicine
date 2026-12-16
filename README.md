@@ -120,7 +120,7 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 - [x] Calcul des créneaux libres
 - [x] Prendre rendez-vous (écran 1 + récapitulatif)
 - [x] Cycle de vie du rendez-vous (machine à états)
-- [ ] Patient : écran « Mes rendez-vous » (annuler / reporter)
+- [x] Patient : écran « Mes rendez-vous » (annuler / reporter)
 - [ ] Médecin : agenda du jour (écran 3, partie gauche)
 
 ### 4. Module Salle d'attente

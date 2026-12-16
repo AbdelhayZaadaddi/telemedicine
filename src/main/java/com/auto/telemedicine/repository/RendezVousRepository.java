@@ -15,6 +15,11 @@ public class RendezVousRepository extends GenericRepository<RendezVous, Long> {
         super(RendezVous.class);
     }
 
+    // Sends the pending changes to the database now
+    public void flush() {
+        em.flush();
+    }
+
     // All the appointments of a patient, oldest first, with the doctor and specialty loaded
     public List<RendezVous> findByPatient(Long patientId) {
         return em.createQuery(

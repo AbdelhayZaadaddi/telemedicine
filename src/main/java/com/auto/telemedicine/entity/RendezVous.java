@@ -72,6 +72,12 @@ public class RendezVous {
         changerStatut(StatutRdv.ABSENT, "marquer absent", StatutRdv.PLANIFIE, StatutRdv.CONFIRME);
     }
 
+    // Moves the appointment to another date: the doctor has to confirm it again
+    public void reporter(LocalDateTime nouvelleDateHeure) {
+        changerStatut(StatutRdv.PLANIFIE, "reporter", StatutRdv.PLANIFIE, StatutRdv.CONFIRME);
+        dateHeure = nouvelleDateHeure;
+    }
+
     private void changerStatut(StatutRdv nouveau, String action, StatutRdv... autorises) {
         for (StatutRdv autorise : autorises) {
             if (statut == autorise) {

@@ -56,15 +56,8 @@ public class RendezVousService {
             throw new IllegalArgumentException("Médecin introuvable");
         }
 
-        // Never trust the browser: the slot must really exist, be in the future and be free
-        Creneau creneau = creneauService.creneaux(medecinId, dateHeure.toLocalDate()).stream()
-                .filter(c -> c.heure().equals(dateHeure.toLocalTime()))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Ce créneau n'existe pas ou est passé"));
-        if (!creneau.libre()) {
-            throw new CreneauPrisException();
-        }
-        verifierPatientLibre(dateHeure);
+        verifierCreneau(medecinId, dateHeure);
+        verifierPatientLibre(dateHeure, null);
 
         RendezVous rdv = new RendezVous(); // status PLANIFIE and 20 minutes by default
         rdv.setPatient(patientRepository.findById(currentUser.getId()));
@@ -89,6 +82,29 @@ public class RendezVousService {
         return liste;
     }
 
+    // One upcoming appointment of the logged-in patient, to show it before moving it
+    public RendezVous monRendezVousAVenir(Long rendezVousId) {
+        RendezVous rdv = trouverLeMienAVenir(rendezVousId);
+        rdv.getMedecin().getNom(); // read it now: the page is drawn after the transaction
+        return rdv;
+    }
+
+    // Moves an appointment to another free slot of the same doctor
+    public void reporter(Long rendezVousId, LocalDateTime nouvelleDateHeure) {
+        RendezVous rdv = trouverLeMienAVenir(rendezVousId);
+        if (nouvelleDateHeure == null) {
+            throw new IllegalArgumentException("Le créneau est obligatoire");
+        }
+        verifierCreneau(rdv.getMedecin().getId(), nouvelleDateHeure);
+        verifierPatientLibre(nouvelleDateHeure, rdv.getId());
+        rdv.reporter(nouvelleDateHeure);
+        try {
+            rendezVousRepository.flush(); // write now, to catch a slot taken at the same instant
+        } catch (PersistenceException e) {
+            throw new CreneauPrisException();
+        }
+    }
+
     // Cancels an appointment of the logged-in patient: its slot becomes free again
     public void annuler(Long rendezVousId) {
         trouverLeMienAVenir(rendezVousId).annuler();
@@ -110,11 +126,24 @@ public class RendezVousService {
         return rdv;
     }
 
-    // A patient cannot be with two doctors at the same time
-    private void verifierPatientLibre(LocalDateTime debut) {
+    // Never trust the browser: the slot must really exist, be in the future and be free
+    private void verifierCreneau(Long medecinId, LocalDateTime dateHeure) {
+        Creneau creneau = creneauService.creneaux(medecinId, dateHeure.toLocalDate()).stream()
+                .filter(c -> c.heure().equals(dateHeure.toLocalTime()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Ce créneau n'existe pas ou est passé"));
+        if (!creneau.libre()) {
+            throw new CreneauPrisException();
+        }
+    }
+
+    // A patient cannot be with two doctors at the same time.
+    // idIgnore: the appointment being moved (null when booking)
+    private void verifierPatientLibre(LocalDateTime debut, Long idIgnore) {
         LocalDateTime fin = debut.plusMinutes(CalculCreneaux.DUREE_MIN);
         boolean occupe = rendezVousRepository.findByPatientEtJour(currentUser.getId(), debut.toLocalDate()).stream()
-                .anyMatch(r -> r.getDateHeure().isBefore(fin)
+                .anyMatch(r -> !r.getId().equals(idIgnore)
+                        && r.getDateHeure().isBefore(fin)
                         && r.getDateHeure().plusMinutes(r.getDureeMin()).isAfter(debut));
         if (occupe) {
             throw new IllegalArgumentException("Vous avez déjà un rendez-vous à cette heure");

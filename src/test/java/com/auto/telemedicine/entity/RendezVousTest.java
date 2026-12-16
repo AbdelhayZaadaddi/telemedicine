@@ -3,6 +3,8 @@ package com.auto.telemedicine.entity;
 import com.auto.telemedicine.entity.enums.StatutRdv;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDateTime;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -42,6 +44,16 @@ class RendezVousTest {
         assertThrows(TransitionInvalideException.class, rdv(StatutRdv.TERMINE)::annuler);
         assertThrows(TransitionInvalideException.class, rdv(StatutRdv.ANNULE)::confirmer);
         assertThrows(TransitionInvalideException.class, rdv(StatutRdv.ABSENT)::marquerAbsent);
+    }
+
+    @Test
+    void reporterDemandeUneNouvelleConfirmation() {
+        RendezVous r = rdv(StatutRdv.CONFIRME);
+        LocalDateTime nouvelleDate = LocalDateTime.of(2027, 1, 4, 9, 0);
+        r.reporter(nouvelleDate);
+        assertEquals(StatutRdv.PLANIFIE, r.getStatut());
+        assertEquals(nouvelleDate, r.getDateHeure());
+        assertThrows(TransitionInvalideException.class, () -> rdv(StatutRdv.TERMINE).reporter(nouvelleDate));
     }
 
     @Test
