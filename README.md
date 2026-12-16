@@ -140,9 +140,9 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 - [x] Documents médicaux : upload, stockage, téléchargement
 - [x] Patient : écran « Mon dossier médical » (lecture seule)
 
-### 6. Module Ordonnance numérique
+### 6. Module Ordonnance numérique — [plan 06](plans/06-module-ordonnance.md)
 
-- [ ] Écran « Nouvelle ordonnance » (écran 5) : lignes de prescription
+- [x] Écran « Nouvelle ordonnance » (écran 5) : lignes de prescription
 - [ ] Signer et émettre l'ordonnance (numéro + SHA-256)
 - [ ] Annuler une ordonnance + vérifier l'intégrité
 - [ ] Génération PDF de l'ordonnance + téléchargement patient

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!-- New prescription (screen 5), for one consultation -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:param name="activeMenu" value="ordonnances"/>
+    <ui:define name="title">Nouvelle ordonnance</ui:define>
+    <ui:define name="subtitle">#{nouvelleOrdonnanceBean.preparation.patient()} #{empty nouvelleOrdonnanceBean.preparation ? '' : '· consultation du'} #{nouvelleOrdonnanceBean.preparation.date()} #{empty nouvelleOrdonnanceBean.preparation.diagnostic() ? '' : '·'} #{nouvelleOrdonnanceBean.preparation.diagnostic()}</ui:define>
+
+    <ui:define name="content">
+        <h:messages globalOnly="true" styleClass="messages" infoClass="message-info" errorClass="message-error"/>
+
+        <ui:fragment rendered="#{empty nouvelleOrdonnanceBean.preparation}">
+            <p class="empty">Aucune consultation pour rédiger une ordonnance.</p>
+        </ui:fragment>
+
+        <ui:fragment rendered="#{not empty nouvelleOrdonnanceBean.preparation}">
+            <ui:fragment rendered="#{not empty nouvelleOrdonnanceBean.preparation.allergies()}">
+                <div class="alert-allergy">⚠ Allergies : #{nouvelleOrdonnanceBean.preparation.allergies()}</div>
+            </ui:fragment>
+
+            <h:form id="ordonnanceForm">
+                <div class="card">
+                    <h2>Ajouter un médicament</h2>
+                    <div class="filters">
+                        <div class="field">
+                            <h:outputLabel for="recherche" value="Rechercher"/>
+                            <h:inputText id="recherche" value="#{nouvelleOrdonnanceBean.recherche}" maxlength="80"/>
+                        </div>
+                        <div class="field">
+                            <h:commandButton id="rechercher" value="Filtrer" action="#{nouvelleOrdonnanceBean.rechercher}"
+                                             styleClass="btn btn-secondary"/>
+                        </div>
+                        <div class="field">
+                            <h:outputLabel for="medicament" value="Médicament"/>
+                            <h:selectOneMenu id="medicament" value="#{nouvelleOrdonnanceBean.medicamentId}">
+                                <f:selectItems value="#{nouvelleOrdonnanceBean.medicaments}" var="m"
+                                               itemValue="#{m.id}" itemLabel="#{nouvelleOrdonnanceBean.libelle(m)}"/>
+                            </h:selectOneMenu>
+                        </div>
+                        <div class="field">
+                            <h:commandButton id="ajouter" value="Ajouter" action="#{nouvelleOrdonnanceBean.ajouter}"
+                                             styleClass="btn"/>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Prescription</h2>
+                    <ui:fragment rendered="#{empty nouvelleOrdonnanceBean.lignes}">
+                        <p class="empty">Aucun médicament ajouté.</p>
+                    </ui:fragment>
+                    <ui:repeat value="#{nouvelleOrdonnanceBean.lignes}" var="l">
+                        <div class="prescription-line">
+                            <strong>#{l.medicament}</strong>
+                            <div class="filters">
+                                <div class="field">
+                                    <label>Posologie</label>
+                                    <h:inputText value="#{l.posologie}" maxlength="200"/>
+                                </div>
+                                <div class="field">
+                                    <label>Durée (jours)</label>
+                                    <h:inputText value="#{l.dureeJours}" converterMessage="Durée invalide"/>
+                                </div>
+                                <div class="field">
+                                    <label>Quantité</label>
+                                    <h:inputText value="#{l.quantite}" converterMessage="Quantité invalide"/>
+                                </div>
+                                <div class="field">
+                                    <label>Instructions</label>
+                                    <h:inputText value="#{l.instructions}" maxlength="255"/>
+                                </div>
+                                <div class="field">
+                                    <h:commandButton value="Retirer" action="#{nouvelleOrdonnanceBean.retirer(l)}"
+                                                     styleClass="btn btn-small btn-danger"/>
+                                </div>
+                            </div>
+                        </div>
+                    </ui:repeat>
+                </div>
+            </h:form>
+        </ui:fragment>
+    </ui:define>
+</ui:composition>

@@ -35,6 +35,8 @@
                     <h:commandButton id="enregistrer" value="Enregistrer" action="#{compteRenduBean.enregistrer}"
                                      styleClass="btn"/>
                 </h:form>
+                <p><a class="btn btn-small btn-secondary"
+                      href="#{request.contextPath}/medecin/ordonnance.xhtml?rdv=#{param.rdv}">Nouvelle ordonnance</a></p>
                 <p class="hint"><a href="#{request.contextPath}/medecin/dossier.xhtml?patient=#{compteRenduBean.fiche.patientId()}">Voir le dossier du patient</a></p>
             </div>
         </ui:fragment>
