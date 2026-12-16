@@ -84,20 +84,11 @@ public class MesRendezVousBean {
         return dateHeure.format(FORMAT);
     }
 
-    // EN_COURS -> "En cours"
     public String libelle(StatutRdv statut) {
-        return switch (statut) {
-            case PLANIFIE -> "Planifié";
-            case CONFIRME -> "Confirmé";
-            case EN_COURS -> "En cours";
-            case TERMINE -> "Terminé";
-            case ANNULE -> "Annulé";
-            case ABSENT -> "Absent";
-        };
+        return Statuts.libelle(statut);
     }
 
-    // EN_COURS -> "badge-en-cours" (see app.css)
     public String classeBadge(StatutRdv statut) {
-        return "badge-" + statut.name().toLowerCase().replace('_', '-');
+        return Statuts.classeBadge(statut);
     }
 }

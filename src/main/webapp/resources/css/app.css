@@ -531,3 +531,10 @@ a.slot:hover {
 .slot-button:hover {
     background: var(--primary-light);
 }
+
+/* ---------- Doctor agenda ---------- */
+.day-nav {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}

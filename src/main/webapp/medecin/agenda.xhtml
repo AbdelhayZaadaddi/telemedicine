@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!-- The doctor's day: appointments and free slots -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:param name="activeMenu" value="agenda"/>
+    <ui:define name="title">Agenda</ui:define>
+    <ui:define name="subtitle">#{agendaBean.titre} · #{agendaBean.nombreRendezVous} rendez-vous</ui:define>
+
+    <ui:define name="content">
+
+        <h:messages globalOnly="true" styleClass="messages" infoClass="message-info" errorClass="message-error"/>
+
+        <div class="card">
+            <h:form id="agendaForm">
+                <div class="day-nav">
+                    <h:commandButton id="precedent" value="← Jour précédent" action="#{agendaBean.precedent}"
+                                     styleClass="btn btn-small btn-secondary"/>
+                    <h:commandButton id="aujourdhui" value="Aujourd'hui" action="#{agendaBean.aujourdhui}"
+                                     styleClass="btn btn-small btn-secondary"/>
+                    <h:commandButton id="suivant" value="Jour suivant →" action="#{agendaBean.suivant}"
+                                     styleClass="btn btn-small btn-secondary"/>
+                </div>
+
+                <ui:fragment rendered="#{empty agendaBean.lignes}">
+                    <p class="empty">Aucun rendez-vous ni créneau libre ce jour.</p>
+                </ui:fragment>
+
+                <ui:fragment rendered="#{not empty agendaBean.lignes}">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Heure</th>
+                            <th>Patient</th>
+                            <th>Motif</th>
+                            <th>Statut</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <ui:repeat value="#{agendaBean.lignes}" var="l">
+                            <tr>
+                                <td><strong>#{l.heure()}</strong></td>
+                                <ui:fragment rendered="#{not empty l.rendezVous()}">
+                                    <td>#{l.rendezVous().patient.prenom} #{l.rendezVous().patient.nom}</td>
+                                    <td>#{l.rendezVous().motif}</td>
+                                    <td><span class="badge #{agendaBean.classeBadge(l.rendezVous().statut)}">#{agendaBean.libelle(l.rendezVous().statut)}</span></td>
+                                    <td class="actions"></td>
+                                </ui:fragment>
+                                <ui:fragment rendered="#{empty l.rendezVous()}">
+                                    <td class="empty" colspan="4">Disponible</td>
+                                </ui:fragment>
+                            </tr>
+                        </ui:repeat>
+                        </tbody>
+                    </table>
+                </ui:fragment>
+            </h:form>
+        </div>
+
+    </ui:define>
+</ui:composition>

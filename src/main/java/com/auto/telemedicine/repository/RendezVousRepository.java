@@ -15,6 +15,19 @@ public class RendezVousRepository extends GenericRepository<RendezVous, Long> {
         super(RendezVous.class);
     }
 
+    // A doctor's day for the agenda: cancelled excluded, patient loaded, earliest first
+    public List<RendezVous> findAgenda(Long medecinId, LocalDate jour) {
+        return em.createQuery(
+                        "SELECT r FROM RendezVous r JOIN FETCH r.patient WHERE r.medecin.id = :medecinId "
+                                + "AND r.statut <> com.auto.telemedicine.entity.enums.StatutRdv.ANNULE "
+                                + "AND r.dateHeure >= :debut AND r.dateHeure < :fin ORDER BY r.dateHeure",
+                        RendezVous.class)
+                .setParameter("medecinId", medecinId)
+                .setParameter("debut", jour.atStartOfDay())
+                .setParameter("fin", jour.plusDays(1).atStartOfDay())
+                .getResultList();
+    }
+
     // Sends the pending changes to the database now
     public void flush() {
         em.flush();
