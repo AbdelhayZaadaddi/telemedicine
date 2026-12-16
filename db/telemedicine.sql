@@ -84,10 +84,10 @@ CREATE TABLE rendez_vous
     motif         VARCHAR(255),
     statut        statut_rdv NOT NULL DEFAULT 'PLANIFIE',
     lien_visio    VARCHAR(255),
-    date_creation TIMESTAMP  NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    -- un médecin ne peut pas avoir deux rendez-vous au même instant
-    CONSTRAINT uq_rdv_medecin_creneau UNIQUE (medecin_id, date_heure)
+    date_creation TIMESTAMP  NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+-- un médecin ne peut pas avoir deux rendez-vous au même instant (sauf rendez-vous annulé)
+CREATE UNIQUE INDEX uq_rdv_medecin_creneau ON rendez_vous (medecin_id, date_heure) WHERE statut <> 'ANNULE';
 CREATE INDEX idx_rdv_patient ON rendez_vous (patient_id, date_heure);
 CREATE INDEX idx_rdv_medecin ON rendez_vous (medecin_id, date_heure);
 

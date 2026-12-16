@@ -6,10 +6,10 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 // An appointment between a patient and a doctor (table rendez_vous).
-// A doctor cannot have two appointments at the same date and time.
+// A doctor cannot have two appointments at the same date and time, except cancelled ones
+// (unique index uq_rdv_medecin_creneau in db/telemedicine.sql).
 @Entity
-@Table(name = "rendez_vous",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"medecin_id", "date_heure"}))
+@Table(name = "rendez_vous")
 public class RendezVous {
 
     @Id
