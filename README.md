@@ -123,7 +123,7 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 - [x] Patient : écran « Mes rendez-vous » (annuler / reporter)
 - [x] Médecin : agenda du jour (écran 3, partie gauche)
 
-### 4. Module Salle d'attente
+### 4. Module Salle d'attente — [plan 04](plans/04-module-salle-attente.md)
 
 - [ ] Service salle d'attente : rejoindre / position / quitter
 - [ ] Appeler le patient (médecin) → démarrage de la consultation
