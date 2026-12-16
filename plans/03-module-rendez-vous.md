@@ -46,6 +46,8 @@ a video link. Slot taken meanwhile (`uq_rdv_medecin_creneau`) → message + rema
 PLANIFIE → CONFIRME → EN_COURS → TERMINE, or ANNULE / ABSENT. Methods on `RendezVous` that refuse
 invalid transitions.
 
+Decision: the **doctor** confirms an appointment by hand (from the agenda, card 7).
+
 ## Card 6 — Patient : écran « Mes rendez-vous » (annuler / reporter)
 
 Upcoming / past appointments with status badges; cancel; move to another free slot.

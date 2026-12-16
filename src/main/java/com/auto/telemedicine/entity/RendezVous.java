@@ -47,6 +47,42 @@ public class RendezVous {
     public RendezVous() {
     }
 
+    // ----- Life cycle -----
+    //   PLANIFIE -> CONFIRME -> EN_COURS -> TERMINE
+    //   PLANIFIE or CONFIRME -> ANNULE or ABSENT
+    // TERMINE, ANNULE and ABSENT are final. The status is changed only with these methods.
+
+    public void confirmer() {
+        changerStatut(StatutRdv.CONFIRME, "confirmer", StatutRdv.PLANIFIE);
+    }
+
+    public void demarrer() {
+        changerStatut(StatutRdv.EN_COURS, "démarrer", StatutRdv.CONFIRME);
+    }
+
+    public void terminer() {
+        changerStatut(StatutRdv.TERMINE, "terminer", StatutRdv.EN_COURS);
+    }
+
+    public void annuler() {
+        changerStatut(StatutRdv.ANNULE, "annuler", StatutRdv.PLANIFIE, StatutRdv.CONFIRME);
+    }
+
+    public void marquerAbsent() {
+        changerStatut(StatutRdv.ABSENT, "marquer absent", StatutRdv.PLANIFIE, StatutRdv.CONFIRME);
+    }
+
+    private void changerStatut(StatutRdv nouveau, String action, StatutRdv... autorises) {
+        for (StatutRdv autorise : autorises) {
+            if (statut == autorise) {
+                statut = nouveau;
+                return;
+            }
+        }
+        throw new TransitionInvalideException(
+                "Impossible de " + action + " un rendez-vous au statut " + statut);
+    }
+
     public Long getId() {
         return id;
     }
