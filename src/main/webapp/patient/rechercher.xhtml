@@ -50,13 +50,14 @@
             </h:form>
         </div>
 
-        <!-- ===== Result: one card per doctor ===== -->
-        <ui:fragment rendered="#{empty rechercheMedecinBean.medecins}">
+        <!-- ===== Result: one card per doctor, with the slots of the day ===== -->
+        <ui:fragment rendered="#{empty rechercheMedecinBean.resultats}">
             <p class="empty">Aucun médecin ne correspond à votre recherche.</p>
         </ui:fragment>
 
         <div class="doctor-list">
-            <ui:repeat value="#{rechercheMedecinBean.medecins}" var="m">
+            <ui:repeat value="#{rechercheMedecinBean.resultats}" var="r">
+                <ui:param name="m" value="#{r.medecin()}"/>
                 <div class="card doctor-card">
                     <div class="doctor-header">
                         <span class="avatar">#{m.prenom.charAt(0)}#{m.nom.charAt(0)}</span>
@@ -67,6 +68,29 @@
                     </div>
                     <p class="doctor-bio">#{m.biographie}</p>
                     <div class="doctor-fee">#{m.tarif} MAD</div>
+
+                    <p class="slots-title">#{rechercheMedecinBean.formatJour(rechercheMedecinBean.jourAffiche)}</p>
+
+                    <!-- Taken slots are greyed and struck through (booking comes in the next card) -->
+                    <div class="slots">
+                        <ui:repeat value="#{r.creneaux()}" var="c">
+                            <span class="slot #{c.libre() ? '' : 'slot-taken'}"
+                                  title="#{c.libre() ? 'Libre' : 'Déjà pris'}">#{c.heure()}</span>
+                        </ui:repeat>
+                    </div>
+
+                    <ui:fragment rendered="#{empty r.creneaux()}">
+                        <p class="empty">Aucun créneau ce jour.</p>
+                    </ui:fragment>
+
+                    <ui:fragment rendered="#{not empty r.prochainJour()}">
+                        <h:link outcome="/patient/rechercher" styleClass="next-day">
+                            <f:param name="date" value="#{r.prochainJour()}"/>
+                            <f:param name="specialiteId" value="#{rechercheMedecinBean.specialiteId}"/>
+                            <f:param name="nom" value="#{rechercheMedecinBean.nom}"/>
+                            Prochain jour disponible : #{rechercheMedecinBean.formatJour(r.prochainJour())}
+                        </h:link>
+                    </ui:fragment>
                 </div>
             </ui:repeat>
         </div>

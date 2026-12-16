@@ -29,7 +29,7 @@ patient → 403; REST calls with the doctor's session.
 ## Card 2 — Rechercher un médecin (spécialité, date, nom)
 
 Mockup 1 filters (specialty list, date, name) → doctor cards (initials, name, specialty, bio, fee).
-Parameterized JPQL query.
+Parameterized JPQL query. The date chooses which day's slots are shown (card 3).
 
 ## Card 3 — Calcul des créneaux libres
 
