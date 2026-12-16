@@ -24,6 +24,9 @@ import java.util.List;
 @Transactional
 public class DossierService {
 
+    public static final List<String> GROUPES_SANGUINS =
+            List.of("A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-");
+
     @Inject
     private CurrentUser currentUser;
 
@@ -42,13 +45,42 @@ public class DossierService {
     @Inject
     private DocumentMedicalRepository documentMedicalRepository;
 
-    // Doctor: the record of one of their patients
-    public FicheDossier dossierDe(Long patientId) {
+    // Doctor: completes the medical information of one of their patients
+    public void modifierInfos(Long patientId, String groupeSanguin, String antecedents, String allergies,
+                              String traitements) {
+        Patient patient = monPatient(patientId);
+        if (vide(groupeSanguin) != null && !GROUPES_SANGUINS.contains(groupeSanguin)) {
+            throw new IllegalArgumentException("Groupe sanguin inconnu");
+        }
+        DossierMedical dossier = dossierMedicalRepository.findByPatient(patientId);
+        if (dossier == null) {
+            dossier = new DossierMedical();
+            dossier.setPatient(patient);
+            dossierMedicalRepository.create(dossier);
+        }
+        dossier.setGroupeSanguin(vide(groupeSanguin));
+        dossier.setAntecedents(vide(antecedents));
+        dossier.setAllergies(vide(allergies));
+        dossier.setTraitementsEnCours(vide(traitements));
+    }
+
+    // Empty fields are stored as NULL
+    private static String vide(String texte) {
+        return texte == null || texte.isBlank() ? null : texte.trim();
+    }
+
+    // A doctor only works on patients who have an appointment with them
+    private Patient monPatient(Long patientId) {
         currentUser.exigerMedecin();
         if (patientId == null || !rendezVousRepository.existeEntre(currentUser.getId(), patientId)) {
             throw new AccesRefuseException("Ce patient n'est pas suivi par vous");
         }
-        return fiche(patientRepository.findById(patientId));
+        return patientRepository.findById(patientId);
+    }
+
+    // Doctor: the record of one of their patients
+    public FicheDossier dossierDe(Long patientId) {
+        return fiche(monPatient(patientId));
     }
 
     private FicheDossier fiche(Patient patient) {

@@ -135,7 +135,7 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 
 - [x] Écran médecin « Dossiers patients » (liste + recherche)
 - [x] Écran Dossier patient (écran 4) : en-tête + onglets
-- [ ] Modifier les informations médicales du dossier
+- [x] Modifier les informations médicales du dossier
 - [ ] Consultation : saisir diagnostic et compte rendu
 - [ ] Documents médicaux : upload, stockage, téléchargement
 - [ ] Patient : écran « Mon dossier médical » (lecture seule)

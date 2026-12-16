@@ -28,9 +28,58 @@
             </h:link>
         </nav>
 
-        <ui:include src="/WEB-INF/templates/dossier-contenu.xhtml">
-            <ui:param name="fiche" value="#{dossierBean.fiche}"/>
-            <ui:param name="onglet" value="#{dossierBean.onglet}"/>
-        </ui:include>
+        <ui:fragment rendered="#{dossierBean.onglet eq 'resume'}">
+            <h:form id="infosForm">
+                <ui:fragment rendered="#{not dossierBean.edition}">
+                    <p><h:commandButton id="modifier" value="Modifier les informations médicales"
+                                        action="#{dossierBean.modifier}" styleClass="btn btn-small btn-secondary"/></p>
+                </ui:fragment>
+
+                <ui:fragment rendered="#{dossierBean.edition}">
+                    <div class="card">
+                        <h2>Modifier les informations médicales</h2>
+                        <div class="field">
+                            <h:outputLabel for="groupeSanguin" value="Groupe sanguin"/>
+                            <h:selectOneMenu id="groupeSanguin" value="#{dossierBean.groupeSanguin}">
+                                <f:selectItem itemLabel="Non renseigné" noSelectionOption="true"/>
+                                <f:selectItems value="#{dossierBean.groupesSanguins}"/>
+                            </h:selectOneMenu>
+                        </div>
+                        <div class="field">
+                            <h:outputLabel for="antecedents" value="Antécédents"/>
+                            <h:inputTextarea id="antecedents" value="#{dossierBean.antecedents}" rows="3">
+                                <f:validateLength maximum="2000"/>
+                            </h:inputTextarea>
+                            <h:message for="antecedents" styleClass="field-error"/>
+                        </div>
+                        <div class="field">
+                            <h:outputLabel for="allergies" value="Allergies"/>
+                            <h:inputTextarea id="allergies" value="#{dossierBean.allergies}" rows="3">
+                                <f:validateLength maximum="2000"/>
+                            </h:inputTextarea>
+                            <h:message for="allergies" styleClass="field-error"/>
+                        </div>
+                        <div class="field">
+                            <h:outputLabel for="traitements" value="Traitements en cours"/>
+                            <h:inputTextarea id="traitements" value="#{dossierBean.traitements}" rows="3">
+                                <f:validateLength maximum="2000"/>
+                            </h:inputTextarea>
+                            <h:message for="traitements" styleClass="field-error"/>
+                        </div>
+                        <h:commandButton id="enregistrer" value="Enregistrer" action="#{dossierBean.enregistrer}"
+                                         styleClass="btn"/>
+                        <h:commandButton id="annuler" value="Annuler" action="#{dossierBean.annuler}"
+                                         immediate="true" styleClass="btn btn-secondary"/>
+                    </div>
+                </ui:fragment>
+            </h:form>
+        </ui:fragment>
+
+        <ui:fragment rendered="#{not dossierBean.edition}">
+            <ui:include src="/WEB-INF/templates/dossier-contenu.xhtml">
+                <ui:param name="fiche" value="#{dossierBean.fiche}"/>
+                <ui:param name="onglet" value="#{dossierBean.onglet}"/>
+            </ui:include>
+        </ui:fragment>
     </ui:define>
 </ui:composition>
