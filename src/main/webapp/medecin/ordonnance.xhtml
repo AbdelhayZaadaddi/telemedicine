@@ -81,6 +81,21 @@
                         </div>
                     </ui:repeat>
                 </div>
+
+                <div class="card">
+                    <h2>Aperçu</h2>
+                    <ui:fragment rendered="#{empty nouvelleOrdonnanceBean.emise}">
+                        <p>#{nouvelleOrdonnanceBean.lignes.size()} médicament(s) · valable 30 jours</p>
+                        <p class="hint">Le numéro et la signature sont générés à la validation.
+                            Une ordonnance signée ne peut plus être modifiée.</p>
+                    </ui:fragment>
+                    <ui:fragment rendered="#{not empty nouvelleOrdonnanceBean.emise}">
+                        <p><strong>#{nouvelleOrdonnanceBean.emise.numero()}</strong> · valide jusqu'au #{nouvelleOrdonnanceBean.emise.dateValidite()}</p>
+                        <p class="hint hash">SHA-256 : #{nouvelleOrdonnanceBean.emise.signature()}</p>
+                    </ui:fragment>
+                    <h:commandButton id="signer" value="Signer et émettre" action="#{nouvelleOrdonnanceBean.signer}"
+                                     styleClass="btn" onclick="return confirm('Signer et émettre cette ordonnance ?');"/>
+                </div>
             </h:form>
         </ui:fragment>
     </ui:define>

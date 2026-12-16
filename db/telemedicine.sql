@@ -169,6 +169,9 @@ CREATE TABLE ordonnance
     CHECK (date_validite >= date_emission)
 );
 
+-- Numbers of the prescriptions (ORD-2026-000001, ...)
+CREATE SEQUENCE ordonnance_numero_seq;
+
 CREATE TABLE ligne_ordonnance
 (
     id            BIGSERIAL PRIMARY KEY,
@@ -257,6 +260,8 @@ VALUES ('Paracétamol', 'Comprimé', '1 g'),
 INSERT INTO ordonnance (numero, consultation_id, date_emission, date_validite, signature_hash)
 VALUES ('ORD-2026-000001', 1, '2026-11-16', '2026-12-16',
         'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855');
+
+SELECT setval('ordonnance_numero_seq', 1); -- ORD-2026-000001 is used
 
 INSERT INTO ligne_ordonnance (ordonnance_id, medicament_id, posologie, duree_jours, quantite, instructions)
 VALUES (1, 1, '1 comprimé 3 fois par jour si douleur', 5, 1, 'Ne pas dépasser 3 g par jour'),

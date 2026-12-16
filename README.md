@@ -143,7 +143,7 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 ### 6. Module Ordonnance numérique — [plan 06](plans/06-module-ordonnance.md)
 
 - [x] Écran « Nouvelle ordonnance » (écran 5) : lignes de prescription
-- [ ] Signer et émettre l'ordonnance (numéro + SHA-256)
+- [x] Signer et émettre l'ordonnance (numéro + SHA-256)
 - [ ] Annuler une ordonnance + vérifier l'intégrité
 - [ ] Génération PDF de l'ordonnance + téléchargement patient
 - [ ] Écran médecin « Ordonnances » (historique)

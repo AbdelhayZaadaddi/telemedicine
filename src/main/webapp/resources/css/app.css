@@ -647,3 +647,6 @@ a.slot:hover {
     padding: 12px 0;
     border-top: 1px solid var(--border);
 }
+.hash {
+    word-break: break-all;
+}

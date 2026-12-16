@@ -1,9 +1,12 @@
 package com.auto.telemedicine.web;
 
 import com.auto.telemedicine.entity.Medicament;
+import com.auto.telemedicine.service.LigneDemandee;
+import com.auto.telemedicine.service.OrdonnanceEmise;
 import com.auto.telemedicine.service.OrdonnanceService;
 import com.auto.telemedicine.service.PreparationOrdonnance;
 import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
@@ -65,6 +68,28 @@ public class NouvelleOrdonnanceBean implements Serializable {
 
     public void retirer(LigneSaisie ligne) {
         lignes.remove(ligne);
+    }
+
+    private OrdonnanceEmise emise; // set after signing
+
+    public void signer() {
+        FacesMessage message;
+        try {
+            emise = ordonnanceService.emettre(rendezVousId, lignes.stream()
+                    .map(l -> new LigneDemandee(l.getMedicamentId(), l.getPosologie(), l.getDureeJours(),
+                            l.getQuantite(), l.getInstructions()))
+                    .toList());
+            lignes.clear();
+            message = new FacesMessage(FacesMessage.SEVERITY_INFO,
+                    "Ordonnance " + emise.numero() + " signée et émise.", null);
+        } catch (IllegalArgumentException e) {
+            message = new FacesMessage(FacesMessage.SEVERITY_ERROR, e.getMessage(), null);
+        }
+        FacesContext.getCurrentInstance().addMessage(null, message);
+    }
+
+    public OrdonnanceEmise getEmise() {
+        return emise;
     }
 
     public List<LigneSaisie> getLignes() {
