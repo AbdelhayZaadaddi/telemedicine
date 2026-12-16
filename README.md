@@ -152,7 +152,7 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 
 - [ ] Admin : gérer les utilisateurs
 - [x] Admin : gérer les spécialités
-- [ ] Admin : gérer le catalogue des médicaments
+- [x] Admin : gérer le catalogue des médicaments
 
 ### 8. Tests, docs & livraison
 

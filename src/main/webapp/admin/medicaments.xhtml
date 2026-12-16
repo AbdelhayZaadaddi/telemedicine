@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!-- Catalogue of medicines (reserved to ADMIN in web.xml) -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:param name="activeMenu" value="medicaments"/>
+    <ui:define name="title">Médicaments</ui:define>
+    <ui:define name="subtitle">Le catalogue utilisé dans les ordonnances.</ui:define>
+
+    <ui:define name="content">
+        <h:messages globalOnly="true" styleClass="messages" infoClass="message-info" errorClass="message-error"/>
+
+        <h:form id="medicamentForm">
+            <div class="card">
+                <h2>#{empty adminMedicamentBean.id ? 'Ajouter un médicament' : 'Modifier le médicament'}</h2>
+                <div class="filters">
+                    <div class="field">
+                        <h:outputLabel for="denomination" value="Nom"/>
+                        <h:inputText id="denomination" value="#{adminMedicamentBean.denomination}" maxlength="150"/>
+                    </div>
+                    <div class="field">
+                        <h:outputLabel for="forme" value="Forme"/>
+                        <h:inputText id="forme" value="#{adminMedicamentBean.forme}" maxlength="50"/>
+                    </div>
+                    <div class="field">
+                        <h:outputLabel for="dosage" value="Dosage"/>
+                        <h:inputText id="dosage" value="#{adminMedicamentBean.dosage}" maxlength="50"/>
+                    </div>
+                    <div class="field">
+                        <h:commandButton id="enregistrer" value="Enregistrer" action="#{adminMedicamentBean.enregistrer}"
+                                         styleClass="btn"/>
+                    </div>
+                    <div class="field">
+                        <h:commandButton id="annuler" value="Annuler" action="#{adminMedicamentBean.annuler}"
+                                         rendered="#{not empty adminMedicamentBean.id}" immediate="true"
+                                         styleClass="btn btn-secondary"/>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="filters">
+                    <div class="field">
+                        <h:outputLabel for="recherche" value="Rechercher"/>
+                        <h:inputText id="recherche" value="#{adminMedicamentBean.recherche}" maxlength="80"/>
+                    </div>
+                    <div class="field">
+                        <h:commandButton id="rechercher" value="Filtrer" action="#{adminMedicamentBean.rechercher}"
+                                         styleClass="btn btn-secondary"/>
+                    </div>
+                </div>
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Forme</th>
+                        <th>Dosage</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <ui:repeat value="#{adminMedicamentBean.medicaments}" var="m">
+                        <tr>
+                            <td>#{m.denomination}</td>
+                            <td>#{m.forme}</td>
+                            <td>#{m.dosage}</td>
+                            <td class="actions">
+                                <h:commandButton value="Modifier" action="#{adminMedicamentBean.modifier(m)}"
+                                                 styleClass="btn btn-small btn-secondary"/>
+                                <h:commandButton value="Supprimer" action="#{adminMedicamentBean.supprimer(m.id)}"
+                                                 styleClass="btn btn-small btn-danger"
+                                                 onclick="return confirm('Supprimer ce médicament ?');"/>
+                            </td>
+                        </tr>
+                    </ui:repeat>
+                    </tbody>
+                </table>
+            </div>
+        </h:form>
+    </ui:define>
+</ui:composition>

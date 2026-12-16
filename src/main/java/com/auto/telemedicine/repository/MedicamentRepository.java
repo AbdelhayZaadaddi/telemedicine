@@ -14,6 +14,25 @@ public class MedicamentRepository extends GenericRepository<Medicament, Integer>
         super(Medicament.class);
     }
 
+    // true if the same medicine (name + form + dosage) already exists (idIgnore = null when adding)
+    public boolean existe(String denomination, String forme, String dosage, Integer idIgnore) {
+        return rechercher(denomination).stream()
+                .anyMatch(m -> !m.getId().equals(idIgnore)
+                        && m.getDenomination().equalsIgnoreCase(denomination)
+                        && egal(m.getForme(), forme)
+                        && egal(m.getDosage(), dosage));
+    }
+
+    public boolean estPrescrit(Integer id) {
+        return em.createQuery("SELECT COUNT(l) FROM LigneOrdonnance l WHERE l.medicament.id = :id", Long.class)
+                .setParameter("id", id)
+                .getSingleResult() > 0;
+    }
+
+    private static boolean egal(String a, String b) {
+        return a == null ? b == null : a.equalsIgnoreCase(b);
+    }
+
     // Medicines whose name contains the text ("" = all), by name
     public List<Medicament> rechercher(String texte) {
         return em.createQuery("SELECT m FROM Medicament m WHERE LOWER(m.denomination) LIKE :texte "
