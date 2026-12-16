@@ -497,3 +497,30 @@ body {
     font-size: 14px;
     font-weight: 600;
 }
+
+/* ---------- Booking summary ---------- */
+a.slot {
+    text-decoration: none;
+}
+a.slot:hover {
+    background: var(--primary-light);
+}
+.summary {
+    max-width: 560px;
+}
+.summary dl {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 8px;
+}
+.summary dt {
+    color: var(--text-light);
+}
+.summary dd {
+    margin: 0;
+    font-weight: 600;
+}
+.summary textarea {
+    width: 100%;
+    box-sizing: border-box;
+}

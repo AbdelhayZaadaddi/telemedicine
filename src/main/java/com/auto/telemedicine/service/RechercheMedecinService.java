@@ -35,4 +35,15 @@ public class RechercheMedecinService {
         String nomCherche = (nom == null || nom.isBlank()) ? null : nom.trim();
         return medecinRepository.rechercher(specialiteId, nomCherche);
     }
+
+    // One active doctor with the specialty loaded, or null
+    public Medecin trouver(Long medecinId) {
+        currentUser.exigerPatient();
+        Medecin medecin = medecinRepository.findById(medecinId);
+        if (medecin == null || !medecin.isActif()) {
+            return null;
+        }
+        medecin.getSpecialite().getLibelle(); // read it now: the page is drawn after the transaction
+        return medecin;
+    }
 }

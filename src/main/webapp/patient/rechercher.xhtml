@@ -12,7 +12,7 @@
 
     <ui:define name="content">
 
-        <h:messages globalOnly="true" styleClass="messages" errorClass="message-error"/>
+        <h:messages globalOnly="true" styleClass="messages" infoClass="message-info" errorClass="message-error"/>
 
         <!-- ===== Filters ===== -->
         <div class="card">
@@ -71,11 +71,19 @@
 
                     <p class="slots-title">#{rechercheMedecinBean.formatJour(rechercheMedecinBean.jourAffiche)}</p>
 
-                    <!-- Taken slots are greyed and struck through (booking comes in the next card) -->
+                    <!-- A free slot is a link to the booking; a taken one is greyed and struck through -->
                     <div class="slots">
                         <ui:repeat value="#{r.creneaux()}" var="c">
-                            <span class="slot #{c.libre() ? '' : 'slot-taken'}"
-                                  title="#{c.libre() ? 'Libre' : 'Déjà pris'}">#{c.heure()}</span>
+                            <ui:fragment rendered="#{c.libre()}">
+                                <h:link value="#{c.heure()}" outcome="/patient/reserver" styleClass="slot" title="Réserver">
+                                    <f:param name="medecin" value="#{m.id}"/>
+                                    <f:param name="date" value="#{rechercheMedecinBean.jourAffiche}"/>
+                                    <f:param name="heure" value="#{c.heure()}"/>
+                                </h:link>
+                            </ui:fragment>
+                            <ui:fragment rendered="#{not c.libre()}">
+                                <span class="slot slot-taken" title="Déjà pris">#{c.heure()}</span>
+                            </ui:fragment>
                         </ui:repeat>
                     </div>
 

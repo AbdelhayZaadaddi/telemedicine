@@ -118,7 +118,7 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 - [x] Médecin : gérer ses disponibilités (écran « Mes disponibilités »)
 - [x] Rechercher un médecin (spécialité, date, nom)
 - [x] Calcul des créneaux libres
-- [ ] Prendre rendez-vous (écran 1 + récapitulatif)
+- [x] Prendre rendez-vous (écran 1 + récapitulatif)
 - [ ] Cycle de vie du rendez-vous (machine à états)
 - [ ] Patient : écran « Mes rendez-vous » (annuler / reporter)
 - [ ] Médecin : agenda du jour (écran 3, partie gauche)

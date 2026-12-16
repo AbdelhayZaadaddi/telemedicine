@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!-- "Prendre rendez-vous", second step: summary and reason (reserved to PATIENT in web.xml) -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:param name="activeMenu" value="rdv"/>
+    <ui:define name="title">Récapitulatif</ui:define>
+    <ui:define name="subtitle">Vérifiez votre rendez-vous puis confirmez.</ui:define>
+
+    <ui:define name="content">
+
+        <h:messages globalOnly="true" styleClass="messages" errorClass="message-error"/>
+
+        <ui:fragment rendered="#{empty reservationBean.medecin}">
+            <p class="empty">Aucun créneau choisi.</p>
+        </ui:fragment>
+
+        <ui:fragment rendered="#{not empty reservationBean.medecin}">
+            <div class="card summary">
+                <h2>Dr #{reservationBean.medecin.prenom} #{reservationBean.medecin.nom}</h2>
+                <p class="user-role">#{reservationBean.medecin.specialite.libelle}</p>
+                <dl>
+                    <dt>Date</dt>
+                    <dd>#{reservationBean.jourTexte}</dd>
+                    <dt>Heure</dt>
+                    <dd>#{reservationBean.heure}</dd>
+                    <dt>Durée</dt>
+                    <dd>#{reservationBean.duree} minutes</dd>
+                    <dt>Tarif</dt>
+                    <dd>#{reservationBean.medecin.tarif} MAD</dd>
+                </dl>
+
+                <h:form id="reservationForm">
+                    <div class="field">
+                        <h:outputLabel for="motif" value="Motif de la consultation *"/>
+                        <h:inputTextarea id="motif" value="#{reservationBean.motif}" rows="3"/>
+                    </div>
+
+                    <h:commandButton id="submit" value="Confirmer le rendez-vous"
+                                     action="#{reservationBean.confirmer}" styleClass="btn"/>
+                    <h:link value="Retour" outcome="/patient/rechercher" styleClass="btn btn-secondary">
+                        <f:param name="date" value="#{reservationBean.date}"/>
+                    </h:link>
+                </h:form>
+
+                <!-- The slot was taken meanwhile: offer the others -->
+                <ui:fragment rendered="#{reservationBean.creneauPris}">
+                    <p class="slots-title">Créneaux encore libres ce jour :</p>
+                    <div class="slots">
+                        <ui:repeat value="#{reservationBean.creneauxRestants}" var="c">
+                            <h:link value="#{c.heure()}" outcome="/patient/reserver" styleClass="slot">
+                                <f:param name="medecin" value="#{reservationBean.medecinId}"/>
+                                <f:param name="date" value="#{reservationBean.date}"/>
+                                <f:param name="heure" value="#{c.heure()}"/>
+                            </h:link>
+                        </ui:repeat>
+                    </div>
+                </ui:fragment>
+            </div>
+        </ui:fragment>
+
+    </ui:define>
+</ui:composition>
