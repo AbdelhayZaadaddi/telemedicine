@@ -22,6 +22,14 @@ public class OrdonnanceRepository extends GenericRepository<Ordonnance, Long> {
                 .getResultList();
     }
 
+    // The prescriptions written by a doctor, newest first
+    public List<Ordonnance> findByMedecin(Long medecinId) {
+        return em.createQuery("SELECT o FROM Ordonnance o WHERE o.consultation.rendezVous.medecin.id = :id "
+                        + "ORDER BY o.dateEmission DESC, o.id DESC", Ordonnance.class)
+                .setParameter("id", medecinId)
+                .getResultList();
+    }
+
     // The next number of the database sequence: never given twice
     public long prochainNumero() {
         return ((Number) em.createNativeQuery("SELECT nextval('ordonnance_numero_seq')")

@@ -27,6 +27,7 @@
                     <p class="report">#{c.compteRendu()}</p>
                     <ui:fragment rendered="#{c.modifiable()}">
                         <a href="#{request.contextPath}/medecin/consultation.xhtml?rdv=#{c.rendezVousId()}">Modifier le compte rendu</a>
+                        <a href="#{request.contextPath}/medecin/ordonnance.xhtml?rdv=#{c.rendezVousId()}">Nouvelle ordonnance</a>
                     </ui:fragment>
                 </div>
             </ui:repeat>

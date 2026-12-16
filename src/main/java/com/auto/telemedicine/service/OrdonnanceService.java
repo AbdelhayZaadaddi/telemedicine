@@ -130,6 +130,14 @@ public class OrdonnanceService {
                 .toList();
     }
 
+    // Doctor: the prescriptions they wrote
+    public List<DetailOrdonnance> ordonnancesEmises() {
+        currentUser.exigerMedecin();
+        return ordonnanceRepository.findByMedecin(currentUser.getId()).stream()
+                .map(o -> detail(o.getId()))
+                .toList();
+    }
+
     // Only the doctor who wrote it
     public void annuler(Long ordonnanceId) {
         currentUser.exigerMedecin();

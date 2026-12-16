@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<!-- History of the prescriptions written by the doctor -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:param name="activeMenu" value="ordonnances"/>
+    <ui:define name="title">Ordonnances</ui:define>
+    <ui:define name="subtitle">Les ordonnances que vous avez signées.</ui:define>
+
+    <ui:define name="content">
+        <div class="card">
+            <ui:fragment rendered="#{empty ordonnancesEmisesBean.ordonnances}">
+                <p class="empty">Aucune ordonnance. Rédigez-en une depuis le compte rendu d'une consultation.</p>
+            </ui:fragment>
+
+            <ui:fragment rendered="#{not empty ordonnancesEmisesBean.ordonnances}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Numéro</th>
+                        <th>Patient</th>
+                        <th>Date</th>
+                        <th>Statut</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <ui:repeat value="#{ordonnancesEmisesBean.ordonnances}" var="o">
+                        <tr>
+                            <td><a href="#{request.contextPath}/medecin/ordonnance-detail.xhtml?id=#{o.id()}">#{o.numero()}</a></td>
+                            <td>#{o.patient()}</td>
+                            <td>#{o.dateEmission()}</td>
+                            <td><span class="badge #{o.annulee() ? 'badge-abandon' : o.expiree() ? 'badge-en-attente' : 'badge-en-consultation'}">#{o.annulee() ? 'Annulée' : o.expiree() ? 'Expirée' : 'Valide'}</span></td>
+                            <td class="actions"><a class="btn btn-small btn-secondary"
+                                                   href="#{request.contextPath}/ordonnances/pdf?id=#{o.id()}">PDF</a></td>
+                        </tr>
+                    </ui:repeat>
+                    </tbody>
+                </table>
+            </ui:fragment>
+        </div>
+    </ui:define>
+</ui:composition>

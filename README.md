@@ -146,7 +146,7 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 - [x] Signer et émettre l'ordonnance (numéro + SHA-256)
 - [x] Annuler une ordonnance + vérifier l'intégrité
 - [x] Génération PDF de l'ordonnance + téléchargement patient
-- [ ] Écran médecin « Ordonnances » (historique)
+- [x] Écran médecin « Ordonnances » (historique)
 
 ### 7. Administration
 
