@@ -9,6 +9,7 @@ import jakarta.faces.context.FacesContext;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -55,6 +56,12 @@ public class MesRendezVousBean {
     public boolean annulable(RendezVous r) {
         return (r.getStatut() == StatutRdv.PLANIFIE || r.getStatut() == StatutRdv.CONFIRME)
                 && r.getDateHeure().isAfter(LocalDateTime.now());
+    }
+
+    // The waiting room button: confirmed appointment of today
+    public boolean jourJ(RendezVous r) {
+        return r.getStatut() == StatutRdv.CONFIRME
+                && r.getDateHeure().toLocalDate().equals(LocalDate.now());
     }
 
     public String annuler(Long id) {

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!-- The patient's virtual waiting room -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:param name="activeMenu" value="attente"/>
+    <ui:define name="title">Salle d'attente virtuelle</ui:define>
+    <ui:define name="subtitle">Restez sur cette page : le médecin vous appellera.</ui:define>
+
+    <ui:define name="content">
+        <h:outputScript library="js" name="materiel.js" target="head"/>
+
+        <h:messages globalOnly="true" styleClass="messages" errorClass="message-error"/>
+
+        <ui:fragment rendered="#{empty salleAttenteBean.rendezVous}">
+            <p class="empty">Aucun rendez-vous confirmé à attendre aujourd'hui.</p>
+        </ui:fragment>
+
+        <ui:fragment rendered="#{not empty salleAttenteBean.rendezVous}">
+            <ol class="steps">
+                <li class="#{salleAttenteBean.etape ge 1 ? 'done' : ''}">Connecté</li>
+                <li class="#{salleAttenteBean.etape ge 2 ? 'done' : ''}">En attente</li>
+                <li class="#{salleAttenteBean.etape ge 3 ? 'done' : ''}">Appelé</li>
+                <li class="#{salleAttenteBean.etape ge 4 ? 'done' : ''}">En consultation</li>
+            </ol>
+
+            <div class="profile-grid">
+                <div class="card waiting">
+                    <h:form id="attenteForm">
+                        <ui:fragment rendered="#{not salleAttenteBean.present}">
+                            <p>La salle d'attente ouvre 15 minutes avant votre rendez-vous.</p>
+                            <h:commandButton id="rejoindre" value="Rejoindre la salle d'attente"
+                                             action="#{salleAttenteBean.rejoindre}" styleClass="btn"/>
+                        </ui:fragment>
+
+                        <ui:fragment rendered="#{salleAttenteBean.present}">
+                            <ui:fragment rendered="#{salleAttenteBean.etat.position() gt 0}">
+                                <span class="badge badge-en-attente">En attente</span>
+                                <div class="position">#{salleAttenteBean.etat.position()}</div>
+                                <p>#{salleAttenteBean.etat.position() eq 1 ? 'Vous êtes le prochain patient.' : 'Votre position dans la file.'}</p>
+                                <p class="hint">Attente estimée : #{salleAttenteBean.etat.attenteMinutes()} min</p>
+                            </ui:fragment>
+                            <ui:fragment rendered="#{salleAttenteBean.etape eq 3}">
+                                <span class="badge badge-appele">Appelé</span>
+                                <p>Le médecin vous attend.</p>
+                            </ui:fragment>
+                            <ui:fragment rendered="#{salleAttenteBean.etape eq 4}">
+                                <span class="badge badge-en-consultation">En consultation</span>
+                            </ui:fragment>
+
+                            <h:commandButton id="actualiser" value="Actualiser" action="#{salleAttenteBean.actualiser}"
+                                             styleClass="btn btn-secondary"/>
+                            <h:commandButton id="quitter" value="Quitter la salle d'attente"
+                                             action="#{salleAttenteBean.quitter}" styleClass="btn btn-danger"
+                                             rendered="#{salleAttenteBean.etape lt 4}"/>
+                        </ui:fragment>
+                    </h:form>
+                </div>
+
+                <div>
+                    <div class="card">
+                        <h2>Votre rendez-vous</h2>
+                        <p><strong>Dr #{salleAttenteBean.rendezVous.medecin.prenom} #{salleAttenteBean.rendezVous.medecin.nom}</strong></p>
+                        <p>Aujourd'hui à #{salleAttenteBean.heure(salleAttenteBean.rendezVous.dateHeure)} — #{salleAttenteBean.rendezVous.motif}</p>
+                        <ui:fragment rendered="#{salleAttenteBean.present}">
+                            <p class="hint">Arrivé à #{salleAttenteBean.heure(salleAttenteBean.etat.heureArrivee())}</p>
+                        </ui:fragment>
+                    </div>
+
+                    <div class="card">
+                        <h2>Vérification du matériel</h2>
+                        <button type="button" class="btn btn-secondary" onclick="testerMateriel()">Tester mon matériel</button>
+                        <p id="materiel-resultat" class="hint">Caméra, micro et connexion.</p>
+                        <video id="materiel-video" autoplay="autoplay" muted="muted" playsinline="playsinline" hidden="hidden"></video>
+                        <p class="hint">Conseils : installez-vous au calme, dans une pièce éclairée, avec vos ordonnances à portée de main.</p>
+                    </div>
+                </div>
+            </div>
+        </ui:fragment>
+    </ui:define>
+</ui:composition>

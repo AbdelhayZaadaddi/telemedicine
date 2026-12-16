@@ -538,3 +538,35 @@ a.slot:hover {
     gap: 8px;
     margin-bottom: 16px;
 }
+
+/* ---------- Waiting room ---------- */
+.steps {
+    display: flex;
+    gap: 8px;
+    list-style: none;
+    padding: 0;
+}
+.steps li {
+    flex: 1;
+    padding-top: 8px;
+    border-top: 4px solid var(--border);
+    color: var(--text-light);
+    font-size: 14px;
+}
+.steps li.done {
+    border-color: var(--primary);
+    color: var(--primary);
+    font-weight: 600;
+}
+.waiting {
+    text-align: center;
+}
+.position {
+    font-size: 72px;
+    font-weight: 700;
+    color: var(--primary);
+}
+#materiel-video {
+    width: 100%;
+    border-radius: 8px;
+}
