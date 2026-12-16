@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!-- The patient's prescriptions -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:param name="activeMenu" value="ordonnances"/>
+    <ui:define name="title">Mes ordonnances</ui:define>
+    <ui:define name="subtitle">Les ordonnances signées par vos médecins.</ui:define>
+
+    <ui:define name="content">
+        <ui:fragment rendered="#{empty mesOrdonnancesBean.ordonnances}">
+            <p class="empty">Vous n'avez pas encore d'ordonnance.</p>
+        </ui:fragment>
+
+        <ui:repeat value="#{mesOrdonnancesBean.ordonnances}" var="o">
+            <ui:include src="/WEB-INF/templates/ordonnance-contenu.xhtml">
+                <ui:param name="detail" value="#{o}"/>
+            </ui:include>
+            <p><a class="btn btn-small" href="#{request.contextPath}/ordonnances/pdf?id=#{o.id()}">Télécharger le PDF</a></p>
+        </ui:repeat>
+    </ui:define>
+</ui:composition>

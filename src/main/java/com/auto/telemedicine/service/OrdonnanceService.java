@@ -122,6 +122,14 @@ public class OrdonnanceService {
                         .toList());
     }
 
+    // Patient: their own prescriptions
+    public List<DetailOrdonnance> mesOrdonnances() {
+        currentUser.exigerPatient();
+        return ordonnanceRepository.findByPatient(currentUser.getId()).stream()
+                .map(o -> detail(o.getId()))
+                .toList();
+    }
+
     // Only the doctor who wrote it
     public void annuler(Long ordonnanceId) {
         currentUser.exigerMedecin();

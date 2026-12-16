@@ -4,6 +4,7 @@
                 xmlns:ui="jakarta.faces.facelets">
 
     <div class="card">
+        <h2>#{detail.numero()}</h2>
         <p>
             <ui:fragment rendered="#{detail.annulee()}"><span class="badge badge-abandon">Annulée</span></ui:fragment>
             <ui:fragment rendered="#{not detail.annulee() and detail.expiree()}"><span class="badge badge-en-attente">Expirée</span></ui:fragment>

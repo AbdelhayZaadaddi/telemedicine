@@ -16,6 +16,9 @@
             <ui:param name="detail" value="#{ordonnanceDetailBean.detail}"/>
         </ui:include>
 
+        <p><a class="btn btn-small btn-secondary"
+              href="#{request.contextPath}/ordonnances/pdf?id=#{ordonnanceDetailBean.detail.id()}">Télécharger le PDF</a></p>
+
         <h:form id="detailForm">
             <h:commandButton id="annuler" value="Annuler l'ordonnance" action="#{ordonnanceDetailBean.annuler}"
                              rendered="#{ordonnanceDetailBean.detail.annulable()}" styleClass="btn btn-danger"

@@ -26,6 +26,13 @@
             <scope>provided</scope>
         </dependency>
 
+        <!-- PDF files (prescriptions). Not part of WildFly: put in the WAR. -->
+        <dependency>
+            <groupId>com.github.librepdf</groupId>
+            <artifactId>openpdf</artifactId>
+            <version>1.3.43</version>
+        </dependency>
+
         <!-- Unit tests -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
