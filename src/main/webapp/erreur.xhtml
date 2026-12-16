@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!-- Page not found or unexpected error. No database access here: it must always work. -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html">
+<h:head>
+    <title>TéléMed — Erreur</title>
+    <h:outputStylesheet library="css" name="app.css"/>
+</h:head>
+<h:body>
+    <div class="error-box card">
+        <h2>Cette page n'est pas disponible</h2>
+        <p>L'adresse est inconnue ou une erreur est survenue. Réessayez dans un instant.</p>
+        <a class="btn" href="#{request.contextPath}/">Retour à l'accueil</a>
+    </div>
+</h:body>
+</html>

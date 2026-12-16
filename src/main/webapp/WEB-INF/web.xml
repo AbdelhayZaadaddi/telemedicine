@@ -106,6 +106,22 @@
         <location>/erreur-403.xhtml</location>
     </error-page>
 
+    <!-- Unknown address or unexpected error: a plain page, never technical details -->
+    <error-page>
+        <error-code>404</error-code>
+        <location>/erreur.xhtml</location>
+    </error-page>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/erreur.xhtml</location>
+    </error-page>
+
+    <!-- A form sent after the session expired: log in again -->
+    <error-page>
+        <exception-type>jakarta.faces.application.ViewExpiredException</exception-type>
+        <location>/login.xhtml</location>
+    </error-page>
+
     <!-- The 3 roles (same values as the role column of the utilisateur table) -->
     <security-role>
         <role-name>PATIENT</role-name>

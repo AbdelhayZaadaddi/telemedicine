@@ -154,9 +154,9 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 - [x] Admin : gérer les spécialités
 - [x] Admin : gérer le catalogue des médicaments
 
-### 8. Tests, docs & livraison
+### 8. Tests, docs & livraison — [plan 08](plans/08-tests-docs.md)
 
-- [ ] Gestion des erreurs et validation homogènes
+- [x] Gestion des erreurs et validation homogènes
 - [ ] Tests unitaires des règles métier
 - [ ] Tests d'intégration / scénarios de bout en bout
 - [ ] Mettre à jour le README et la documentation

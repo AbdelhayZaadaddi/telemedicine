@@ -3,12 +3,14 @@
      Declared in web.xml (error-page). -->
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:ui="jakarta.faces.facelets"
+                xmlns:f="jakarta.faces.core"
                 template="/WEB-INF/templates/layout.xhtml">
 
     <ui:define name="title">Accès refusé</ui:define>
     <ui:define name="subtitle">Cette page n'est pas accessible avec votre compte.</ui:define>
 
     <ui:define name="content">
+        <f:event type="preRenderView" listener="#{erreurBean.interdit}"/>
         <div class="card">
             <h2>Vous n'avez pas accès à cette page</h2>
             <p>Chaque espace est réservé à un rôle : patient, médecin ou administrateur.</p>

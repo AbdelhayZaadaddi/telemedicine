@@ -59,6 +59,9 @@ public class CurrentUser {
         if (u == null) {
             throw new AccesRefuseException("Vous devez être connecté");
         }
+        if (!u.isActif()) {
+            throw new AccesRefuseException("Ce compte est désactivé");
+        }
         return u.getId();
     }
 
