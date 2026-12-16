@@ -98,7 +98,9 @@ public class DossierService {
                             c.getDiagnostic(),
                             c.getCompteRendu(),
                             c.getFin() == null ? 0 : Duration.between(c.getDebut(), c.getFin()).toMinutes(),
-                            c.getFin() != null))
+                            c.getFin() != null,
+                            currentUser.isMedecin()
+                                    && c.getRendezVous().getMedecin().getId().equals(currentUser.getId())))
                     .toList();
             documents = documentMedicalRepository.findByDossier(dossier.getId()).stream()
                     .map(d -> new FicheDossier.DocumentLigne(d.getId(), d.getNomFichier(), d.getType().name(),

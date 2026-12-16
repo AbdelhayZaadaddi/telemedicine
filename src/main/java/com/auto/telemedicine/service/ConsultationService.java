@@ -17,6 +17,7 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 // The consultation itself, in three steps:
 //   1. the doctor calls the patient   (waiting room: APPELE)
@@ -75,6 +76,34 @@ public class ConsultationService {
         entreeDe(rendezVousId).terminer();
         consultationRepository.findByRendezVous(rendezVousId).setFin(LocalDateTime.now());
         salleChangee.fire(new SalleAttenteChangee());
+    }
+
+    // Doctor: the report of one of their consultations, during or after it
+    public CompteRendu compteRendu(Long rendezVousId) {
+        RendezVous rdv = monRendezVousDeMedecin(rendezVousId);
+        Consultation consultation = consultationDe(rendezVousId);
+        return new CompteRendu(rdv.getPatient().getId(),
+                rdv.getPatient().getPrenom() + " " + rdv.getPatient().getNom(),
+                consultation.getDebut().format(DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm")),
+                rdv.getMotif(), consultation.getDiagnostic(), consultation.getCompteRendu());
+    }
+
+    public void enregistrerCompteRendu(Long rendezVousId, String diagnostic, String compteRendu) {
+        monRendezVousDeMedecin(rendezVousId);
+        if (diagnostic == null || diagnostic.isBlank()) {
+            throw new IllegalArgumentException("Le diagnostic est obligatoire");
+        }
+        Consultation consultation = consultationDe(rendezVousId);
+        consultation.setDiagnostic(diagnostic.trim());
+        consultation.setCompteRendu(compteRendu == null || compteRendu.isBlank() ? null : compteRendu.trim());
+    }
+
+    private Consultation consultationDe(Long rendezVousId) {
+        Consultation consultation = consultationRepository.findByRendezVous(rendezVousId);
+        if (consultation == null) {
+            throw new IllegalArgumentException("La consultation n'a pas encore commencé");
+        }
+        return consultation;
     }
 
     // Doctor: where the patient is, or null if they never joined the waiting room

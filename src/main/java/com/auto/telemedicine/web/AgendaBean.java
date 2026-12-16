@@ -95,6 +95,11 @@ public class AgendaBean implements Serializable {
                 : null;
     }
 
+    // A consultation exists once it has started
+    public boolean avecCompteRendu(RendezVous r) {
+        return r.getStatut() == StatutRdv.EN_COURS || r.getStatut() == StatutRdv.TERMINE;
+    }
+
     public void appeler(Long id) {
         executer(() -> consultationService.appeler(id), "Patient appelé.");
     }

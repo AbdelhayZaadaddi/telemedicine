@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!-- Diagnosis and report of one consultation -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:param name="activeMenu" value="dossiers"/>
+    <ui:define name="title">Compte rendu</ui:define>
+    <ui:define name="subtitle">#{compteRenduBean.fiche.patient()} #{empty compteRenduBean.fiche ? '' : '·'} #{compteRenduBean.fiche.date()}</ui:define>
+
+    <ui:define name="content">
+        <h:messages globalOnly="true" styleClass="messages" infoClass="message-info" errorClass="message-error"/>
+
+        <ui:fragment rendered="#{empty compteRenduBean.fiche}">
+            <p class="empty">Aucune consultation à rédiger.</p>
+        </ui:fragment>
+
+        <ui:fragment rendered="#{not empty compteRenduBean.fiche}">
+            <div class="card">
+                <p><strong>Motif :</strong> #{compteRenduBean.fiche.motif()}</p>
+                <h:form id="compteRenduForm">
+                    <div class="field">
+                        <h:outputLabel for="diagnostic" value="Diagnostic"/>
+                        <h:inputText id="diagnostic" value="#{compteRenduBean.diagnostic}" maxlength="200"/>
+                    </div>
+                    <div class="field">
+                        <h:outputLabel for="texte" value="Compte rendu"/>
+                        <h:inputTextarea id="texte" value="#{compteRenduBean.texte}" rows="8">
+                            <f:validateLength maximum="5000"/>
+                        </h:inputTextarea>
+                        <h:message for="texte" styleClass="field-error"/>
+                    </div>
+                    <h:commandButton id="enregistrer" value="Enregistrer" action="#{compteRenduBean.enregistrer}"
+                                     styleClass="btn"/>
+                </h:form>
+                <p class="hint"><a href="#{request.contextPath}/medecin/dossier.xhtml?patient=#{compteRenduBean.fiche.patientId()}">Voir le dossier du patient</a></p>
+            </div>
+        </ui:fragment>
+    </ui:define>
+</ui:composition>

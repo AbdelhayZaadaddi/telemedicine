@@ -11,7 +11,8 @@ public record FicheDossier(Patient patient, int age, String dateNaissance, Dossi
                            List<ConsultationLigne> consultations, List<DocumentLigne> documents) {
 
     public record ConsultationLigne(Long rendezVousId, String date, String medecin, String diagnostic,
-                                    String compteRendu, long dureeMin, boolean terminee) {
+                                    String compteRendu, long dureeMin, boolean terminee,
+                                    boolean modifiable) {
     }
 
     public record DocumentLigne(Long id, String nom, String type, String date) {

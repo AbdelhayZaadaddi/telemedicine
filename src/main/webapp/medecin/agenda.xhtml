@@ -56,6 +56,10 @@
                                         <h:commandButton value="Appeler" action="#{agendaBean.appeler(l.rendezVous().id)}"
                                                          rendered="#{agendaBean.appelable(l.rendezVous())}"
                                                          styleClass="btn btn-small"/>
+                                        <ui:fragment rendered="#{agendaBean.avecCompteRendu(l.rendezVous())}">
+                                            <a class="btn btn-small btn-secondary"
+                                               href="#{request.contextPath}/medecin/consultation.xhtml?rdv=#{l.rendezVous().id}">Compte rendu</a>
+                                        </ui:fragment>
                                         <ui:fragment rendered="#{agendaBean.enCours(l.rendezVous())}">
                                             <a class="btn btn-small btn-secondary" href="#{l.rendezVous().lienVisio}"
                                                target="_blank" rel="noopener">Ouvrir la visio</a>

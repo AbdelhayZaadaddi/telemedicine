@@ -25,6 +25,9 @@
                     <strong>#{empty c.diagnostic() ? 'Consultation' : c.diagnostic()}</strong>
                     <span class="empty">#{c.date()} · #{c.medecin()} · #{c.terminee() ? c.dureeMin() : 'en cours'} #{c.terminee() ? 'min' : ''}</span>
                     <p class="report">#{c.compteRendu()}</p>
+                    <ui:fragment rendered="#{c.modifiable()}">
+                        <a href="#{request.contextPath}/medecin/consultation.xhtml?rdv=#{c.rendezVousId()}">Modifier le compte rendu</a>
+                    </ui:fragment>
                 </div>
             </ui:repeat>
         </div>
