@@ -11,6 +11,7 @@ telemedicine/
 ├── docs/
 ├── db/
 ├── wildfly/
+├── tests/
 └── src/
     ├── main/
     │   ├── java/com/auto/telemedicine/
@@ -43,6 +44,7 @@ telemedicine/
 | `conception/` | Design documents: design report (docx), SQL script and screen mockups (PDF). This is the reference for everything else. |
 | `plans/`      | Implementation plans, one per phase (they match the lists on the Trello board).            |
 | `docs/`       | Project documentation (this page, setup guides, decisions).                                |
+| `tests/`      | End to end scenario run against the running application.                                   |
 | `db/`         | SQL script that creates the tables and loads the test data. Docker runs it on first start. |
 | `wildfly/`    | Scripts that configure WildFly (PostgreSQL driver and the `TelemedicineDS` datasource).    |
 
@@ -55,9 +57,9 @@ telemedicine/
 | `repository/`  | Database access only: find, save, delete, queries. Uses the `EntityManager`.                            | `GenericRepository`, `PatientRepository`     |
 | `service/`     | Business rules: checks and actions of the application. Calls the repositories.                          | `RendezVousService` (book a slot, cancel)    |
 | `resource/`    | REST endpoints under `/api/...` (JAX-RS). Receive the request, call a service, return JSON.             | `HealthResource`, `RendezVousResource`       |
-| `web/`         | JSF beans used by the `.xhtml` pages: hold the form data and call the services.                         | `PriseRdvBean`, `DossierBean`                |
+| `web/`         | JSF beans used by the `.xhtml` pages: hold the form data and call the services.                         | `ReservationBean`, `DossierBean`                |
 | `security/`    | Login, password hashing and roles (PATIENT, MEDECIN, ADMIN).                                            | `SecurityConfig`, `CurrentUser`              |
-| `websocket/`   | Real-time updates for the virtual waiting room (the doctor calls the next patient).                     | `SalleAttenteSocket`                         |
+| `websocket/`   | Real-time updates for the virtual waiting room (the doctor calls the next patient).                     | `SalleAttenteEndpoint`                         |
 
 The application root also holds `RestApplication.java` (`@ApplicationPath("/api")`).
 
@@ -85,7 +87,7 @@ Each layer only calls the layer below it:
 
 | Folder                | Role                                                                                 |
 |-----------------------|--------------------------------------------------------------------------------------|
-| `WEB-INF/`            | Web configuration: `web.xml` (JSF), `beans.xml` (CDI). Its files cannot be opened from the browser. |
+| `WEB-INF/`            | Web configuration: `web.xml` (JSF, security, error pages), `beans.xml` (CDI). Its files cannot be opened from the browser. |
 | `WEB-INF/templates/`  | `layout.xhtml`: the common layout (header, side menu) used by every page.            |
 | `resources/css/`      | `app.css`: page style and status badges (PLANIFIE, CONFIRME, ANNULE...).             |
 | `patient/`            | Pages for patients: book an appointment, my appointments, waiting room, my prescriptions. |
@@ -98,4 +100,4 @@ The pages are split by role so that each folder can be protected for one role on
 ## Tests — `src/test/java/com/auto/telemedicine/`
 
 Unit tests (JUnit 5), with the same packages as the main code
-(e.g. tests for `service/RendezVousService` go in `service/RendezVousServiceTest`).
+(e.g. `service/CalculCreneauxTest` tests `service/CalculCreneaux`).

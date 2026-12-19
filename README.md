@@ -32,6 +32,10 @@ Database `telemedicine`, user `telemedicine`. The first start runs
 [db/telemedicine.sql](db/telemedicine.sql): it creates the tables and loads the test data.
 To start again from a clean database: `docker compose down -v && docker compose up -d`.
 
+A database created before the last changes can be updated without losing its data: run the
+scripts of [db/migrations/](db/migrations/) in order (the command is at the top of each file).
+A new database does not need them.
+
 ### 2. Start WildFly (with JDK 21)
 
 ```bash
@@ -63,16 +67,8 @@ WILDFLY_HOME=~/Documents/servers/wildfly-42.0.0.Final ./wildfly/setup-security.s
 
 ### 5. Open the application
 
-| URL | What you get |
-|-----|--------------|
-| <http://localhost:8080/telemedicine/> | Home page (JSF layout) |
-| <http://localhost:8080/telemedicine/login.xhtml> | Login page |
-| <http://localhost:8080/telemedicine/inscription.xhtml> | Patient sign-up |
-| <http://localhost:8080/telemedicine/compte/profil.xhtml> | Mon profil (logged in) |
-| <http://localhost:8080/telemedicine/patient/rechercher.xhtml> | Rechercher un médecin (patient) |
-| <http://localhost:8080/telemedicine/medecin/disponibilites.xhtml> | Mes disponibilités (doctor) |
-| <http://localhost:8080/telemedicine/api/medecin/disponibilites> | Doctor slots as JSON (GET/POST/PUT/DELETE, doctor logged in) |
-| <http://localhost:8080/telemedicine/api/health> | `{"status":"ok","patients":2,"medecins":2,"rendezVous":3}` |
+<http://localhost:8080/telemedicine/>. Health check:
+<http://localhost:8080/telemedicine/api/health> → `{"status":"ok","patients":2,"medecins":2,"rendezVous":3}`
 
 ### Test accounts
 
@@ -85,6 +81,56 @@ Every test account has the password **`Demo1234`**.
 | `k.benali@telemed.ma` | Médecin | `/medecin/accueil.xhtml` |
 | `s.alaoui@telemed.ma` | Médecin | `/medecin/accueil.xhtml` |
 | `admin@telemed.ma` | Admin | `/admin/accueil.xhtml` |
+
+---
+
+## Screens
+
+| Who | Page | What it does |
+|-----|------|--------------|
+| Everybody | `login.xhtml`, `inscription.xhtml` | Login, patient sign-up |
+| Logged in | `compte/profil.xhtml` | Edit my information, change my password |
+| Patient | `patient/rechercher.xhtml`, `reserver.xhtml` | Find a doctor, book a free slot |
+| Patient | `patient/rendez-vous.xhtml`, `reporter.xhtml` | My appointments, cancel, reschedule |
+| Patient | `patient/salle-attente.xhtml` | Virtual waiting room, video link |
+| Patient | `patient/dossier.xhtml`, `ordonnances.xhtml` | My medical record, my prescriptions (PDF) |
+| Doctor | `medecin/disponibilites.xhtml` | My weekly slots |
+| Doctor | `medecin/agenda.xhtml` | Today's appointments and waiting room |
+| Doctor | `medecin/dossiers.xhtml`, `dossier.xhtml` | My patients and their medical records |
+| Doctor | `medecin/consultation.xhtml` | Diagnosis and report |
+| Doctor | `medecin/ordonnance.xhtml`, `ordonnances.xhtml`, `ordonnance-detail.xhtml` | Write, sign, check and cancel prescriptions |
+| Admin | `admin/utilisateurs.xhtml`, `specialites.xhtml`, `medicaments.xhtml` | Users, specialties, medicines |
+
+## REST API and other addresses
+
+All paths start with `http://localhost:8080/telemedicine`. They use the same login session as the pages.
+
+| Address | Who | What it does |
+|---------|-----|--------------|
+| `GET /api/health` | Everybody | Application and database status |
+| `GET, POST /api/medecin/disponibilites` | Doctor | List and add weekly slots |
+| `PUT, DELETE /api/medecin/disponibilites/{id}` | Doctor | Change and remove a slot |
+| `POST /api/rendez-vous` | Patient | Book: `{"medecinId":1,"dateHeure":"2026-12-21T09:40","motif":"Toux"}` |
+| `GET /documents?id=` | Patient, doctor | Download a medical document |
+| `GET /ordonnances/pdf?id=` | Patient, doctor | Prescription as PDF |
+| `ws /ws/attente` | Patient, doctor | Live updates of the waiting room |
+
+## Tests
+
+```bash
+./mvnw test                  # unit tests of the business rules
+python3 tests/scenario.py    # end to end, application and database running
+```
+
+[tests/scenario.py](tests/scenario.py) creates a test patient and goes from sign-up to the PDF of
+the prescription, then checks the refusals. It deletes what it created. It expects Dr Benali's
+Monday 09:40 slot to be free and no other appointment to confirm today.
+
+## Known limits
+
+- The video link is an example address: the application does not provide video.
+- The SHA-256 fingerprint detects a modified prescription; it is not a legal electronic signature.
+- The example document of the test data has no file, so its download answers "not found".
 
 ---
 
@@ -159,5 +205,5 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 - [x] Gestion des erreurs et validation homogènes
 - [x] Tests unitaires des règles métier
 - [x] Tests d'intégration / scénarios de bout en bout
-- [ ] Mettre à jour le README et la documentation
+- [x] Mettre à jour le README et la documentation
 - [ ] Préparer la démo et la soutenance

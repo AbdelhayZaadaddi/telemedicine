@@ -41,7 +41,7 @@ Protecting the pages is not enough: a patient could change a number in a request
 4. **Role checks in services** with `currentUser.exigerPatient()`, `exigerMedecin()`,
    `exigerAdmin()` (they throw `AccesRefuseException`), in addition to the folder protection.
 
-### Example: how the next services will apply it
+### Example
 
 ```java
 // A patient's appointments: the patient comes from the login, not from the page
@@ -49,17 +49,10 @@ public List<RendezVous> mesRendezVous() {
     currentUser.exigerPatient();
     return rendezVousRepository.findByPatient(currentUser.getId());
 }
-
-// A doctor opens a record: allowed only if this patient has an appointment with this doctor
-public DossierMedical dossier(Long dossierId) {
-    currentUser.exigerMedecin();
-    DossierMedical dossier = dossierMedicalRepository.findById(dossierId);
-    if (!rendezVousRepository.existeEntre(currentUser.getId(), dossier.getPatient().getId())) {
-        throw new AccesRefuseException("Ce patient n'est pas suivi par vous");
-    }
-    return dossier;
-}
 ```
+
+A doctor opens a medical record only if this patient has an appointment with them
+(see `DossierService`).
 
 ### Who sees what
 
@@ -71,3 +64,23 @@ public DossierMedical dossier(Long dossierId) {
 | Medical record | own (read only) | patients with an appointment with them | — |
 | Prescriptions | own | the ones they wrote | — |
 | Users, specialties, medicines | — | — | ✔ |
+
+## 4. Files, PDF and real time
+
+These addresses are outside the role folders, so `web.xml` protects them too and the service
+checks the owner.
+
+| Address | Checks |
+|---------|--------|
+| `/documents` | The patient of the record or a doctor who follows them |
+| `/ordonnances/pdf` | The patient or the doctor who wrote the prescription |
+| `/ws/attente` | Logged-in patient or doctor. The server only sends "refresh": the page then reloads its data with the normal checks |
+
+Uploaded documents are stored in WildFly's data folder, outside the web application, so no URL
+reaches them directly. Only PDF, PNG and JPEG up to 5 MB are accepted, recognised by their
+first bytes and not by their name.
+
+## 5. Deactivated accounts
+
+An account deactivated by the administrator cannot log in, and an open session is refused at
+the next action (`CurrentUser.getId()`).
