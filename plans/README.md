@@ -13,7 +13,7 @@ The design in `conception/` (docx, SQL script, mockups PDF) is the source of tru
 | 05 | [Module Dossier patient](05-module-dossier-patient.md)                               | 5. Module Dossier patient      | Done        |
 | 06 | [Module Ordonnance numérique](06-module-ordonnance.md)                                 | 6. Module Ordonnance numérique | Done        |
 | 07 | [Administration](07-administration.md)                                                 | 7. Administration              | Done        |
-| 08 | [Tests, docs & livraison](08-tests-docs.md)                                           | 8. Tests, docs & livraison     | In progress |
+| 08 | [Tests, docs & livraison](08-tests-docs.md)                                           | 8. Tests, docs & livraison     | Done |
 
 Rules for every plan:
 

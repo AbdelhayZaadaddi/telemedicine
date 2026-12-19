@@ -207,4 +207,4 @@ Tick a box (`- [x]`) when a task is done, tested and committed.
 - [x] Tests unitaires des règles métier
 - [x] Tests d'intégration / scénarios de bout en bout
 - [x] Mettre à jour le README et la documentation
-- [ ] Préparer la démo et la soutenance
+- [x] Préparer la démo et la soutenance
