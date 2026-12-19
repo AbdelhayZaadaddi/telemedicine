@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Télémédecine simplifiée — the project explained</title>
+<style>
+  :root { --green: #2f6f62; --soft: #e4f0ed; --ink: #1f2933; --grey: #6b7280; --bg: #f5f6f8; --line: #e2e5e9; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font: 16px/1.6 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--green); color: #fff; padding: 56px 20px; text-align: center; }
+  header h1 { margin: 0 0 8px; font-size: 38px; }
+  header p { margin: 0; opacity: .9; font-size: 19px; }
+  nav { position: sticky; top: 0; background: #fff; border-bottom: 1px solid var(--line); padding: 10px 20px; text-align: center; }
+  nav a { color: var(--green); text-decoration: none; font-weight: 600; margin: 0 9px; display: inline-block; }
+  main { max-width: 960px; margin: 0 auto; padding: 0 20px 60px; }
+  section { padding-top: 44px; scroll-margin-top: 50px; }
+  h2 { font-size: 27px; margin: 0 0 14px; border-bottom: 3px solid var(--green); padding-bottom: 6px; }
+  h3 { margin: 28px 0 8px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .card h3 { margin: 0 0 6px; color: var(--green); }
+  .card ul { margin: 0; padding-left: 18px; }
+  figure { margin: 14px 0 0; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { padding: 10px 16px; color: var(--grey); border-top: 1px solid var(--line); font-size: 14px; }
+  .step { display: inline-block; background: var(--green); color: #fff; border-radius: 50%; width: 30px; height: 30px; text-align: center; line-height: 30px; margin-right: 8px; font-size: 15px; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+  .flow b { background: var(--soft); border: 1px solid var(--green); border-radius: 20px; padding: 4px 14px; font-size: 14px; }
+  .flow b.end { background: #fdeaea; border-color: #c0392b; }
+  .flow span { color: var(--grey); }
+  .layer { background: #fff; border: 2px solid var(--green); border-radius: 10px; padding: 12px; text-align: center; }
+  .arrow { text-align: center; color: var(--green); font-size: 22px; line-height: 1.3; }
+  .table { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; background: #fff; }
+  th, td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  code, pre { font-family: Menlo, Consolas, monospace; font-size: 13.5px; }
+  code { background: var(--soft); padding: 1px 5px; border-radius: 4px; }
+  pre { background: #1f2933; color: #e5e7eb; padding: 14px 16px; border-radius: 10px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  footer { text-align: center; color: var(--grey); padding: 24px; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Télémédecine simplifiée</h1>
+  <p>From booking an appointment to a verifiable digital prescription</p>
+  <p>EMSI · Programmation avancée · Abdelhay Zaadaddi</p>
+</header>
+
+<nav>
+  <a href="#project">Project</a>
+  <a href="#app">How it works</a>
+  <a href="#states">Statuses</a>
+  <a href="#architecture">Architecture</a>
+  <a href="#data">Data</a>
+  <a href="#security">Security</a>
+  <a href="#run">Run it</a>
+</nav>
+
+<main>
+
+<section id="project">
+  <h2>The project</h2>
+  <p>A web application for remote medical consultations. A patient books an appointment, waits in a
+  virtual waiting room, meets the doctor by video link, and finds the medical record and the
+  prescription online. The interface is in French.</p>
+  <div class="cards">
+    <div class="card">
+      <h3>Patient</h3>
+      <ul><li>Sign up and edit the profile</li><li>Find a doctor and book a free slot</li><li>Cancel or reschedule</li>
+      <li>Wait in the virtual waiting room</li><li>Read the medical record</li><li>Download prescriptions as PDF</li></ul>
+    </div>
+    <div class="card">
+      <h3>Doctor</h3>
+      <ul><li>Set weekly slots</li><li>See today's agenda and queue</li><li>Call the next patient</li>
+      <li>Complete medical records and add documents</li><li>Write the consultation report</li><li>Sign and cancel prescriptions</li></ul>
+    </div>
+    <div class="card">
+      <h3>Administrator</h3>
+      <ul><li>Create doctor accounts</li><li>Deactivate accounts</li><li>Reset passwords</li>
+      <li>Manage specialties</li><li>Manage the medicine catalogue</li></ul>
+    </div>
+  </div>
+</section>
+
+<section id="app">
+  <h2>How the application works</h2>
+
+  <h3><span class="step">1</span>Log in</h3>
+  <p>Everybody uses the same login page. The role of the account decides which menu and pages appear.
+  A new patient signs up from here, and an empty medical record is created at the same time.</p>
+  <figure><img src="screenshots/01-connexion.png" alt="Login page"><figcaption>Login page</figcaption></figure>
+
+  <h3><span class="step">2</span>Book an appointment</h3>
+  <p>The patient searches by specialty, date or name. Free slots are the doctor's weekly slots minus
+  the appointments already taken, 20 minutes each. The patient gives a reason and confirms.
+  If two patients take the same slot at the same moment, the database accepts only the first one.</p>
+  <figure><img src="screenshots/02-recherche-medecin.png" alt="Doctor search"><figcaption>Patient: find a doctor</figcaption></figure>
+
+  <h3><span class="step">3</span>Wait in the virtual waiting room</h3>
+  <p>The doctor first confirms the appointment. The room opens 15 minutes before it. The patient
+  sees their position in the queue and the estimated wait, and can test camera and microphone.
+  A patient who closes the page is removed from the queue.</p>
+  <figure><img src="screenshots/03-salle-attente.png" alt="Virtual waiting room"><figcaption>Patient: waiting room</figcaption></figure>
+
+  <h3><span class="step">4</span>Call the patient</h3>
+  <p>The doctor sees the day's appointments and who is waiting. <em>Appeler</em> starts the
+  consultation: the patient is told through a WebSocket and gets the button to join the video link.
+  The doctor writes the diagnosis and report, then ends the consultation with <em>Terminer</em>.</p>
+  <figure><img src="screenshots/04-agenda-medecin.png" alt="Doctor agenda and waiting room"><figcaption>Doctor: agenda and waiting room</figcaption></figure>
+
+  <h3><span class="step">5</span>Use the medical record</h3>
+  <p>Blood group, allergies, history, current treatments, past consultations and documents (PDF, PNG
+  or JPEG, 5 MB at most). Only the patient and the doctors who follow them can see it.</p>
+  <figure><img src="screenshots/05-dossier-patient.png" alt="Medical record"><figcaption>Doctor: patient record</figcaption></figure>
+
+  <h3><span class="step">6</span>Write the prescription</h3>
+  <p>The doctor picks medicines from the catalogue and gives dosage, duration and quantity.
+  The patient's allergies stay visible in red.</p>
+  <figure><img src="screenshots/06-nouvelle-ordonnance.png" alt="New prescription"><figcaption>Doctor: new prescription</figcaption></figure>
+
+  <h3><span class="step">7</span>Sign, verify and download</h3>
+  <p>Signing gives the prescription a unique number, 30 days of validity and a SHA-256 fingerprint of
+  its content. If the content changes afterwards, the application detects it. The patient downloads
+  it as a PDF, and the doctor can cancel it.</p>
+  <figure><img src="screenshots/07-ordonnance.png" alt="Signed prescription"><figcaption>A signed prescription</figcaption></figure>
+
+  <h3><span class="step">8</span>Administration</h3>
+  <p>The administrator manages accounts, specialties and medicines. Something already in use cannot be
+  deleted, and a deactivated account is refused at its next action.</p>
+  <figure><img src="screenshots/08-administration.png" alt="User administration"><figcaption>Administrator: users</figcaption></figure>
+</section>
+
+<section id="states">
+  <h2>Statuses</h2>
+  <p>The entities only allow these changes. Anything else is refused.</p>
+
+  <h3>Appointment</h3>
+  <div class="flow"><b>PLANIFIE</b><span>doctor confirms →</span><b>CONFIRME</b><span>doctor calls →</span><b>EN_COURS</b><span>doctor ends →</span><b>TERMINE</b></div>
+  <div class="flow"><span>From PLANIFIE or CONFIRME:</span><b class="end">ANNULE</b><b class="end">ABSENT</b></div>
+  <p>Rescheduling puts the appointment back to PLANIFIE: the doctor confirms it again.</p>
+
+  <h3>Waiting room</h3>
+  <div class="flow"><b>EN_ATTENTE</b><span>called →</span><b>APPELE</b><span>joins →</span><b>EN_CONSULTATION</b><span>ends →</span><b>TERMINE</b></div>
+  <div class="flow"><span>From EN_ATTENTE or APPELE, when the patient leaves:</span><b class="end">ABANDON</b><span>and back to EN_ATTENTE on return</span></div>
+</section>
+
+<section id="architecture">
+  <h2>Architecture</h2>
+  <p>Jakarta EE 10 on WildFly 42, with PostgreSQL 17 in Docker. Each layer only calls the layer below it.</p>
+  <div class="layer"><strong>Browser</strong><br>JSF pages · REST client · WebSocket</div>
+  <div class="arrow">↓</div>
+  <div class="layer"><strong>web · resource · websocket</strong><br>JSF beans and servlets, JAX-RS endpoints, live updates</div>
+  <div class="arrow">↓</div>
+  <div class="layer"><strong>service</strong><br>CDI transactional services: the business rules and ownership checks</div>
+  <div class="arrow">↓</div>
+  <div class="layer"><strong>repository · entity</strong><br>JPA (Hibernate)</div>
+  <div class="arrow">↓</div>
+  <div class="layer"><strong>PostgreSQL</strong><br>datasource <code>TelemedicineDS</code></div>
+
+  <h3>Addresses besides the pages</h3>
+  <div class="table"><table>
+    <tr><th>Address</th><th>Who</th><th>Purpose</th></tr>
+    <tr><td><code>GET /api/health</code></td><td>Everybody</td><td>Application and database status</td></tr>
+    <tr><td><code>GET, POST /api/medecin/disponibilites</code><br><code>PUT, DELETE /api/medecin/disponibilites/{id}</code></td><td>Doctor</td><td>Weekly slots</td></tr>
+    <tr><td><code>POST /api/rendez-vous</code></td><td>Patient</td><td>Book an appointment</td></tr>
+    <tr><td><code>GET /documents?id=</code></td><td>Patient, doctor</td><td>Download a medical document</td></tr>
+    <tr><td><code>GET /ordonnances/pdf?id=</code></td><td>Patient, doctor</td><td>Prescription as PDF</td></tr>
+    <tr><td><code>ws /ws/attente</code></td><td>Patient, doctor</td><td>Tells the waiting room pages to refresh</td></tr>
+  </table></div>
+</section>
+
+<section id="data">
+  <h2>Data model</h2>
+  <p>13 tables. Patients and doctors are kinds of users (JPA <code>JOINED</code> inheritance).</p>
+  <div class="table"><table>
+    <tr><th>Group</th><th>Tables</th><th>Main links</th></tr>
+    <tr><td>Users</td><td><code>utilisateur</code>, <code>patient</code>, <code>medecin</code>, <code>specialite</code></td><td>A doctor has one specialty</td></tr>
+    <tr><td>Appointments</td><td><code>disponibilite</code>, <code>rendez_vous</code>, <code>salle_attente</code></td><td>An appointment links a patient and a doctor, with at most one waiting room entry</td></tr>
+    <tr><td>Medical record</td><td><code>dossier_medical</code>, <code>consultation</code>, <code>document_medical</code></td><td>One record per patient, at most one consultation per appointment</td></tr>
+    <tr><td>Prescriptions</td><td><code>medicament</code>, <code>ordonnance</code>, <code>ligne_ordonnance</code></td><td>A prescription belongs to a consultation and has at least one line</td></tr>
+  </table></div>
+  <p>A doctor cannot have two appointments at the same time. Cancelled ones do not count, so the slot
+  becomes free again.</p>
+</section>
+
+<section id="security">
+  <h2>Security</h2>
+  <ul>
+    <li>Login with Jakarta Security. Passwords are stored only as PBKDF2 hashes.</li>
+    <li>One folder of pages per role (<code>/patient</code>, <code>/medecin</code>, <code>/admin</code>).</li>
+    <li>The services check that the data belongs to the logged-in user. The user's identity never comes from the browser.</li>
+    <li>Uploaded files are stored outside the web application and recognised by their first bytes.</li>
+    <li>Error pages (403, 404, 500, expired page) show no technical details.</li>
+  </ul>
+  <p>Details: <a href="security.md">security.md</a></p>
+</section>
+
+<section id="run">
+  <h2>Run it</h2>
+  <p>You need JDK 21, WildFly 42 and Docker. From the project folder:</p>
+<pre><code># 1. database
+docker compose up -d
+
+# 2. server (keep it open)
+export JAVA_HOME=$(/usr/libexec/java_home -v 21)
+~/Documents/servers/wildfly-42.0.0.Final/bin/standalone.sh
+
+# 3. only once, in a second terminal
+export WILDFLY_HOME=~/Documents/servers/wildfly-42.0.0.Final
+./wildfly/setup-datasource.sh
+./wildfly/setup-security.sh
+
+# 4. build and deploy
+./mvnw clean package
+$WILDFLY_HOME/bin/jboss-cli.sh --connect --command="deploy target/telemedicine.war --force"</code></pre>
+  <p>Then open <a href="http://localhost:8080/telemedicine/">http://localhost:8080/telemedicine/</a>.</p>
+
+  <h3>Demo accounts (password <code>Demo1234</code>)</h3>
+  <div class="table"><table>
+    <tr><th>Role</th><th>Email</th></tr>
+    <tr><td>Patient</td><td><code>y.idrissi@mail.com</code>, <code>i.tazi@mail.com</code></td></tr>
+    <tr><td>Doctor</td><td><code>k.benali@telemed.ma</code>, <code>s.alaoui@telemed.ma</code></td></tr>
+    <tr><td>Administrator</td><td><code>admin@telemed.ma</code></td></tr>
+  </table></div>
+
+  <h3>Tests</h3>
+<pre><code>./mvnw test                  # unit tests of the business rules (JUnit 5)
+python3 tests/scenario.py    # end to end: sign-up to PDF, plus refused access</code></pre>
+
+  <h3>Known limits</h3>
+  <ul>
+    <li>The video link is an example address: the application does not provide video.</li>
+    <li>A SHA-256 fingerprint detects a change, but it is not a legal electronic signature.</li>
+    <li>The example document of the test data has no file, so it cannot be downloaded.</li>
+    <li>No online payment, messaging or notifications.</li>
+  </ul>
+  <p>For the defence, follow the <a href="demo.md">demo walkthrough</a>.</p>
+</section>
+
+</main>
+
+<footer>Télémédecine simplifiée · screenshots use the fictional demo data of the project</footer>
+</body>
+</html>
