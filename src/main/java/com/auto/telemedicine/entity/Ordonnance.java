@@ -21,7 +21,7 @@ public class Ordonnance {
     @Column(nullable = false, unique = true, length = 30)
     private String numero;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "consultation_id", nullable = false)
     private Consultation consultation;
 

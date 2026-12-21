@@ -15,12 +15,12 @@ public class DocumentMedical {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "dossier_id", nullable = false)
     private DossierMedical dossier;
 
     // Optional: a document can be added outside of a consultation
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "consultation_id")
     private Consultation consultation;
 

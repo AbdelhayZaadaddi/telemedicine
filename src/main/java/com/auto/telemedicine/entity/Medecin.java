@@ -14,7 +14,7 @@ public class Medecin extends Utilisateur {
     private String numeroOrdre;
 
     // Many doctors can have the same specialty
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "specialite_id", nullable = false)
     private Specialite specialite;
 

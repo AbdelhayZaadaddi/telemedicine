@@ -15,7 +15,7 @@ public class Disponibilite {
     private Long id;
 
     // A doctor has many availability slots
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "medecin_id", nullable = false)
     private Medecin medecin;
 

@@ -1,7 +1,7 @@
 package com.auto.telemedicine.websocket;
 
-import com.auto.telemedicine.service.SalleAttenteChangee;
-import com.auto.telemedicine.service.SalleAttenteService;
+import com.auto.telemedicine.service.salleattente.SalleAttenteChangee;
+import com.auto.telemedicine.service.salleattente.SalleAttenteService;
 import jakarta.annotation.Resource;
 import jakarta.enterprise.concurrent.ManagedScheduledExecutorService;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -9,7 +9,6 @@ import jakarta.enterprise.event.Observes;
 import jakarta.enterprise.event.TransactionPhase;
 import jakarta.inject.Inject;
 import jakarta.websocket.Session;
-
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
@@ -37,11 +36,16 @@ public class Connexions {
     public void retirer(Session session) {
         sessions.remove(session);
         String email = session.getUserPrincipal().getName();
-        executor.schedule(() -> {
-            if (!estConnecte(email)) {
-                salleAttenteService.quitterApresDeconnexion(email);
-            }
-        }, DELAI_SECONDES, TimeUnit.SECONDS);
+
+        // Do not decide now: run verifierDepart(email) in 20 seconds
+        executor.schedule(() -> verifierDepart(email), DELAI_SECONDES, TimeUnit.SECONDS);
+    }
+
+    // If the user has not reconnected, the patient really left the waiting room
+    private void verifierDepart(String email) {
+        if (!estConnecte(email)) {
+            salleAttenteService.quitterApresDeconnexion(email);
+        }
     }
 
     // Called once the change is saved in the database
@@ -54,6 +58,11 @@ public class Connexions {
     }
 
     private boolean estConnecte(String email) {
-        return sessions.stream().anyMatch(s -> s.getUserPrincipal().getName().equals(email));
+        for (Session session : sessions) {
+            if (session.getUserPrincipal().getName().equals(email)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

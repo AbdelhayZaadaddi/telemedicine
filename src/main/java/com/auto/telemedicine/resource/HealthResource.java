@@ -1,15 +1,14 @@
 package com.auto.telemedicine.resource;
 
-import com.auto.telemedicine.repository.MedecinRepository;
-import com.auto.telemedicine.repository.PatientRepository;
-import com.auto.telemedicine.repository.RendezVousRepository;
+import com.auto.telemedicine.repository.rendezvous.RendezVousRepository;
+import com.auto.telemedicine.repository.utilisateur.MedecinRepository;
+import com.auto.telemedicine.repository.utilisateur.PatientRepository;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
-
 import java.util.LinkedHashMap;
 import java.util.Map;
 

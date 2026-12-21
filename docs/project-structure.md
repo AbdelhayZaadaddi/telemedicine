@@ -17,10 +17,10 @@ telemedicine/
     │   ├── java/com/auto/telemedicine/
     │   │   ├── entity/
     │   │   │   └── enums/
-    │   │   ├── repository/
-    │   │   ├── service/
+    │   │   ├── repository/    (utilisateur, rendezvous, dossier, ordonnance)
+    │   │   ├── service/       (admin, utilisateur, rendezvous, salleattente, dossier, ordonnance)
     │   │   ├── resource/
-    │   │   ├── web/
+    │   │   ├── web/           (admin, medecin, patient, commun)
     │   │   ├── security/
     │   │   └── websocket/
     │   ├── resources/
@@ -61,6 +61,30 @@ telemedicine/
 | `security/`    | Login, password hashing and roles (PATIENT, MEDECIN, ADMIN).                                            | `SecurityConfig`, `CurrentUser`              |
 | `websocket/`   | Real-time updates for the virtual waiting room (the doctor calls the next patient).                     | `SalleAttenteEndpoint`                         |
 
+### Sub-folders
+
+`web/` is split by who uses the screen, like the pages in `webapp/`:
+
+| Folder        | Content                                                                        |
+|---------------|--------------------------------------------------------------------------------|
+| `web/admin/`  | Users, specialties, medicines                                                  |
+| `web/medecin/`| Agenda, slots, records, consultation, prescriptions                            |
+| `web/patient/`| Search and booking, my appointments, waiting room, my record and prescriptions |
+| `web/commun/` | Login, sign-up, profile, error page, file and PDF downloads, shared helpers    |
+
+`service/` and `repository/` are split by module:
+
+| Folder           | Service (rules)                      | Repository (database)                      |
+|------------------|--------------------------------------|--------------------------------------------|
+| `admin/`         | Management by the administrator      | (uses the repositories of the other modules) |
+| `utilisateur/`   | Sign-up, profile                     | Users, patients, doctors, specialties      |
+| `rendezvous/`    | Slots, booking, agenda               | Slots, appointments, waiting room          |
+| `salleattente/`  | Virtual waiting room                 | (in `rendezvous/`)                         |
+| `dossier/`       | Medical record, consultation, files  | Records, consultations, documents          |
+| `ordonnance/`    | Prescription, signature, PDF         | Prescriptions, medicines                   |
+
+`GenericRepository` stays at the root of `repository/`: the others extend it.
+
 The application root also holds `RestApplication.java` (`@ApplicationPath("/api")`).
 
 ### How the layers talk to each other
@@ -100,4 +124,4 @@ The pages are split by role so that each folder can be protected for one role on
 ## Tests — `src/test/java/com/auto/telemedicine/`
 
 Unit tests (JUnit 5), with the same packages as the main code
-(e.g. `service/CalculCreneauxTest` tests `service/CalculCreneaux`).
+(e.g. `service/rendezvous/CalculCreneauxTest` tests `service/rendezvous/CalculCreneaux`).

@@ -4,8 +4,7 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
-// What happened during an appointment (table consultation):
-// start and end time, diagnosis and report. Saved in the patient's record.
+
 @Entity
 @Table(name = "consultation")
 public class Consultation {
@@ -15,12 +14,12 @@ public class Consultation {
     private Long id;
 
     // One appointment = at most one consultation
-    @OneToOne(fetch = FetchType.LAZY)
+    @OneToOne
     @JoinColumn(name = "rendez_vous_id", nullable = false, unique = true)
     private RendezVous rendezVous;
 
     // A medical record has many consultations
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "dossier_id", nullable = false)
     private DossierMedical dossier;
 

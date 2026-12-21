@@ -15,7 +15,7 @@ public class DossierMedical {
     private Long id;
 
     // One patient = one medical record
-    @OneToOne(fetch = FetchType.LAZY)
+    @OneToOne
     @JoinColumn(name = "patient_id", nullable = false, unique = true)
     private Patient patient;
 

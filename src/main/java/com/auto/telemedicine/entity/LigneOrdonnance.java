@@ -11,11 +11,11 @@ public class LigneOrdonnance {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "ordonnance_id", nullable = false)
     private Ordonnance ordonnance;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "medicament_id", nullable = false)
     private Medicament medicament;
 

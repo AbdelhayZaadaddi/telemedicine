@@ -1,7 +1,7 @@
 package com.auto.telemedicine.resource;
 
 import com.auto.telemedicine.entity.Disponibilite;
-import com.auto.telemedicine.service.DisponibiliteService;
+import com.auto.telemedicine.service.rendezvous.DisponibiliteService;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -14,7 +14,7 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-
+import java.util.ArrayList;
 import java.util.List;
 
 // The logged-in doctor's weekly slots (reserved to MEDECIN in web.xml: /api/medecin/*).
@@ -34,9 +34,11 @@ public class DisponibiliteResource {
 
     @GET
     public List<DisponibiliteDTO> lister() {
-        return disponibiliteService.mesDisponibilites().stream()
-                .map(DisponibiliteDTO::from)
-                .toList();
+        List<DisponibiliteDTO> liste = new ArrayList<>();
+        for (Disponibilite d : disponibiliteService.mesDisponibilites()) {
+            liste.add(DisponibiliteDTO.from(d));
+        }
+        return liste;
     }
 
     @POST

@@ -16,7 +16,7 @@ public class SalleAttente {
     private Long id;
 
     // One appointment = one waiting room entry
-    @OneToOne(fetch = FetchType.LAZY)
+    @OneToOne
     @JoinColumn(name = "rendez_vous_id", nullable = false, unique = true)
     private RendezVous rendezVous;
 

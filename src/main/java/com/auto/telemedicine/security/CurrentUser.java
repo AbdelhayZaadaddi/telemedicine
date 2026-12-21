@@ -1,12 +1,11 @@
 package com.auto.telemedicine.security;
 
 import com.auto.telemedicine.entity.Utilisateur;
-import com.auto.telemedicine.repository.UtilisateurRepository;
+import com.auto.telemedicine.repository.utilisateur.UtilisateurRepository;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.security.enterprise.SecurityContext;
-
 import java.security.Principal;
 
 // The logged-in user. Used by:
