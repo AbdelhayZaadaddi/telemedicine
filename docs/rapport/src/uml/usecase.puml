@@ -1,0 +1,34 @@
+@startuml
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 14
+left to right direction
+actor Patient as P
+actor "Médecin" as M
+actor Administrateur as A
+rectangle "Télémédecine" {
+  usecase "Prendre rendez-vous" as U1
+  usecase "Annuler / reporter" as U2
+  usecase "Attendre en salle virtuelle" as U3
+  usecase "Consulter son dossier" as U4
+  usecase "Télécharger une ordonnance" as U5
+  usecase "Gérer ses disponibilités" as U6
+  usecase "Appeler le patient" as U7
+  usecase "Compléter le dossier" as U8
+  usecase "Signer une ordonnance" as U9
+  usecase "Gérer les comptes" as U10
+  usecase "Gérer spécialités et médicaments" as U11
+}
+P -- U1
+P -- U2
+P -- U3
+P -- U4
+P -- U5
+U6 -- M
+U7 -- M
+U8 -- M
+U9 -- M
+U10 -- A
+U11 -- A
+@enduml

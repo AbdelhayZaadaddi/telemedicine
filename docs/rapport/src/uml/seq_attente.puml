@@ -1,0 +1,19 @@
+@startuml
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 14
+actor Patient
+participant "Application" as App
+actor "Médecin" as M
+Patient -> App : rejoindre la salle d'attente
+App -> App : entrée EN_ATTENTE
+App -> M : WebSocket « actualiser »
+M -> App : appeler le patient
+App -> App : entrée APPELE\nrendez-vous EN_COURS\nconsultation créée
+App -> Patient : WebSocket « actualiser »
+Patient -> App : rejoindre la consultation
+App --> Patient : lien de la visio
+M -> App : terminer
+App -> App : TERMINE
+@enduml

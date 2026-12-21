@@ -1,0 +1,26 @@
+@startuml
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 14
+skinparam componentStyle rectangle
+node "Navigateur" {
+  [Pages et JavaScript] as N
+}
+node "WildFly 42 (Jakarta EE 10)" {
+  [web : beans JSF et servlets] as W
+  [resource : API REST] as R
+  [websocket : temps réel] as S
+  [service : règles métier] as SV
+  [repository + entity : JPA] as RP
+  W --> SV
+  R --> SV
+  S --> SV
+  SV --> RP
+}
+database "PostgreSQL 17\n(Docker)" as DB
+N --> W
+N --> R
+N <--> S
+RP --> DB
+@enduml

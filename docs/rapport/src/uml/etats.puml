@@ -1,0 +1,16 @@
+@startuml
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 14
+hide empty description
+left to right direction
+[*] --> PLANIFIE
+PLANIFIE --> CONFIRME : confirmer
+CONFIRME --> EN_COURS : démarrer
+EN_COURS --> TERMINE : terminer
+PLANIFIE --> ANNULE : annuler
+CONFIRME --> ANNULE
+PLANIFIE --> ABSENT : absent
+CONFIRME --> ABSENT
+@enduml

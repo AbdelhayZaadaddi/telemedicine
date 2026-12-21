@@ -1,0 +1,72 @@
+@startuml
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 14
+hide methods
+hide circle
+skinparam nodesep 30
+skinparam ranksep 40
+class Utilisateur {
+  nom, prenom, email
+  motDePasseHash, role, actif
+}
+class Patient {
+  dateNaissance, sexe, ville
+}
+class Medecin {
+  numeroOrdre, tarif
+}
+class Specialite {
+  libelle
+}
+class Disponibilite {
+  jourSemaine
+  heureDebut, heureFin
+}
+class RendezVous {
+  dateHeure, motif
+  statut, lienVisio
+}
+class SalleAttente {
+  heureArrivee
+  heureAppel, statut
+}
+class DossierMedical {
+  groupeSanguin
+  allergies, antecedents
+}
+class Consultation {
+  debut, fin
+  diagnostic
+}
+class DocumentMedical {
+  type, nomFichier
+}
+class Ordonnance {
+  numero, dateValidite
+  statut, signatureHash
+}
+class LigneOrdonnance {
+  posologie
+  dureeJours, quantite
+}
+class Medicament {
+  denomination
+  forme, dosage
+}
+Utilisateur <|-- Patient
+Utilisateur <|-- Medecin
+Specialite "1" -- "*" Medecin
+Medecin "1" -- "*" Disponibilite
+Medecin "1" -- "*" RendezVous
+Patient "1" -- "*" RendezVous
+RendezVous "1" -- "0..1" SalleAttente
+RendezVous "1" -- "0..1" Consultation
+Patient "1" -- "1" DossierMedical
+DossierMedical "1" -- "*" Consultation
+DossierMedical "1" -- "*" DocumentMedical
+Consultation "1" -- "*" Ordonnance
+Ordonnance "1" *-- "1..*" LigneOrdonnance
+Medicament "1" -- "*" LigneOrdonnance
+@enduml

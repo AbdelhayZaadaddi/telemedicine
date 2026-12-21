@@ -1,0 +1,23 @@
+@startuml
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 14
+actor Patient
+participant "Page JSF\n(bean)" as B
+participant "RendezVousService" as S
+database PostgreSQL as DB
+Patient -> B : choisit un créneau et un motif
+B -> S : reserver(medecin, date, motif)
+S -> S : vérifie le rôle et le motif
+S -> DB : disponibilités et rendez-vous du jour
+S -> S : le créneau existe et est libre ?
+S -> DB : enregistre le rendez-vous (PLANIFIE)
+alt créneau pris au même instant
+  DB --> S : refus de l'index unique
+  S --> B : CreneauPrisException
+  B --> Patient : propose les créneaux restants
+else succès
+  B --> Patient : confirmation et lien visio
+end
+@enduml
