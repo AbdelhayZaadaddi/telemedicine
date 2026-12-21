@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Télémédecine — the entities</title>
+<style>
+  :root { --green: #2f6f62; --soft: #e4f0ed; --ink: #1f2933; --grey: #6b7280; --bg: #f5f6f8; --line: #e2e5e9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--green); color: #fff; padding: 36px 20px; text-align: center; }
+  header h1 { margin: 0; font-size: 32px; }
+  header p { margin: 6px 0 0; opacity: .9; }
+  main { max-width: 900px; margin: 0 auto; padding: 0 16px 50px; }
+  h2 { margin: 36px 0 12px; border-bottom: 3px solid var(--green); padding-bottom: 4px; }
+  article { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin-bottom: 14px; scroll-margin-top: 10px; }
+  article h3 { margin: 0; color: var(--green); font-size: 21px; }
+  article h3 small { color: var(--grey); font-weight: normal; font-size: 14px; }
+  article p { margin: 6px 0; }
+  .say { background: var(--soft); border-radius: 8px; padding: 8px 12px; }
+  .index a { display: inline-block; background: #fff; border: 1px solid var(--green); color: var(--green); border-radius: 20px; padding: 3px 13px; margin: 3px; text-decoration: none; font-size: 14px; }
+  .table { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; background: #fff; }
+  th, td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  code { font-family: Menlo, Consolas, monospace; font-size: 13.5px; background: var(--soft); padding: 1px 4px; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>The entities of the project</h1>
+  <p>An entity is a Java class that represents a database table. One object = one row.</p>
+</header>
+
+<main>
+
+<p class="index">
+  <a href="#utilisateur">Utilisateur</a><a href="#patient">Patient</a><a href="#medecin">Medecin</a><a href="#specialite">Specialite</a>
+  <a href="#disponibilite">Disponibilite</a><a href="#rendezvous">RendezVous</a><a href="#salleattente">SalleAttente</a>
+  <a href="#dossier">DossierMedical</a><a href="#consultation">Consultation</a><a href="#document">DocumentMedical</a>
+  <a href="#medicament">Medicament</a><a href="#ordonnance">Ordonnance</a><a href="#ligne">LigneOrdonnance</a><a href="#enums">Enums</a>
+</p>
+
+<h2>How they are linked</h2>
+<div class="table"><table>
+  <tr><th>Link</th><th>Meaning</th></tr>
+  <tr><td>Patient, Medecin → Utilisateur</td><td>Inheritance: a patient and a doctor are users</td></tr>
+  <tr><td>Medecin → Specialite</td><td>Many doctors can share one specialty</td></tr>
+  <tr><td>Disponibilite → Medecin</td><td>A doctor has many weekly slots</td></tr>
+  <tr><td>RendezVous → Patient, Medecin</td><td>An appointment is between one patient and one doctor</td></tr>
+  <tr><td>SalleAttente → RendezVous</td><td>At most one waiting room entry per appointment</td></tr>
+  <tr><td>DossierMedical → Patient</td><td>One record per patient</td></tr>
+  <tr><td>Consultation → RendezVous, DossierMedical</td><td>One consultation per appointment, many per record</td></tr>
+  <tr><td>DocumentMedical → DossierMedical, Consultation</td><td>A record has many documents; the consultation is optional</td></tr>
+  <tr><td>Ordonnance → Consultation</td><td>A consultation can have several prescriptions</td></tr>
+  <tr><td>LigneOrdonnance → Ordonnance, Medicament</td><td>A prescription has several lines, each for one medicine</td></tr>
+</table></div>
+
+<h2>Users</h2>
+
+<article id="utilisateur">
+  <h3>Utilisateur <small>table utilisateur</small></h3>
+  <p><strong>Role:</strong> the data common to everybody who logs in. An administrator is just a user with the role ADMIN.</p>
+  <p><strong>Main fields:</strong> <code>nom</code>, <code>prenom</code>, <code>email</code> (unique), <code>motDePasseHash</code>, <code>telephone</code>, <code>role</code>, <code>actif</code>, <code>dateCreation</code></p>
+  <p class="say">"The password is not stored, only its hash. Setting <code>actif</code> to false blocks the account without deleting its history."</p>
+</article>
+
+<article id="patient">
+  <h3>Patient <small>table patient · extends Utilisateur</small></h3>
+  <p><strong>Role:</strong> what we only know about patients.</p>
+  <p><strong>Main fields:</strong> <code>dateNaissance</code>, <code>sexe</code>, <code>adresse</code>, <code>ville</code></p>
+  <p class="say">"A patient is a user, so it inherits name, email and password, and adds its own fields."</p>
+</article>
+
+<article id="medecin">
+  <h3>Medecin <small>table medecin · extends Utilisateur</small></h3>
+  <p><strong>Role:</strong> what we only know about doctors.</p>
+  <p><strong>Main fields:</strong> <code>numeroOrdre</code> (unique professional number), <code>specialite</code>, <code>tarif</code>, <code>biographie</code></p>
+  <p class="say">"The inheritance is JOINED: one table for the common data and one per kind of user, linked by the same id."</p>
+</article>
+
+<article id="specialite">
+  <h3>Specialite <small>table specialite</small></h3>
+  <p><strong>Role:</strong> a medical specialty, such as cardiology. Managed by the administrator and used to search doctors.</p>
+  <p><strong>Main fields:</strong> <code>libelle</code> (unique)</p>
+  <p class="say">"It is its own table so the name is written once and shared by many doctors."</p>
+</article>
+
+<h2>Appointments and waiting room</h2>
+
+<article id="disponibilite">
+  <h3>Disponibilite <small>table disponibilite</small></h3>
+  <p><strong>Role:</strong> a weekly period when a doctor works, for example Monday 09:00 to 12:00.</p>
+  <p><strong>Main fields:</strong> <code>medecin</code>, <code>jourSemaine</code> (1 = Monday), <code>heureDebut</code>, <code>heureFin</code></p>
+  <p class="say">"Free 20-minute slots are calculated from these periods, minus the appointments already booked. They are not stored."</p>
+</article>
+
+<article id="rendezvous">
+  <h3>RendezVous <small>table rendez_vous</small></h3>
+  <p><strong>Role:</strong> a booked appointment. It is the centre of the application.</p>
+  <p><strong>Main fields:</strong> <code>patient</code>, <code>medecin</code>, <code>dateHeure</code>, <code>dureeMin</code>, <code>motif</code>, <code>statut</code>, <code>lienVisio</code></p>
+  <p><strong>Methods:</strong> <code>confirmer()</code>, <code>demarrer()</code>, <code>terminer()</code>, <code>annuler()</code>, <code>marquerAbsent()</code>, <code>reporter()</code></p>
+  <p class="say">"The status only changes through these methods, so a finished appointment cannot be cancelled."</p>
+</article>
+
+<article id="salleattente">
+  <h3>SalleAttente <small>table salle_attente</small></h3>
+  <p><strong>Role:</strong> one patient waiting for one appointment in the virtual waiting room.</p>
+  <p><strong>Main fields:</strong> <code>rendezVous</code>, <code>heureArrivee</code>, <code>heureAppel</code>, <code>statut</code></p>
+  <p><strong>Methods:</strong> <code>appeler()</code>, <code>entrerEnConsultation()</code>, <code>terminer()</code>, <code>abandonner()</code>, <code>revenir()</code></p>
+  <p class="say">"The arrival time gives the order of the queue. Someone who leaves and comes back goes to the end."</p>
+</article>
+
+<h2>Medical record</h2>
+
+<article id="dossier">
+  <h3>DossierMedical <small>table dossier_medical</small></h3>
+  <p><strong>Role:</strong> the permanent medical information of a patient. Created at sign-up.</p>
+  <p><strong>Main fields:</strong> <code>patient</code>, <code>groupeSanguin</code>, <code>antecedents</code>, <code>allergies</code>, <code>traitementsEnCours</code></p>
+  <p class="say">"Each patient has exactly one record. The allergies are shown to the doctor while writing a prescription."</p>
+</article>
+
+<article id="consultation">
+  <h3>Consultation <small>table consultation</small></h3>
+  <p><strong>Role:</strong> what happened during an appointment.</p>
+  <p><strong>Main fields:</strong> <code>rendezVous</code>, <code>dossier</code>, <code>debut</code>, <code>fin</code>, <code>diagnostic</code>, <code>compteRendu</code></p>
+  <p class="say">"The appointment is what was planned; the consultation is what really happened. It is created when the doctor calls the patient."</p>
+</article>
+
+<article id="document">
+  <h3>DocumentMedical <small>table document_medical</small></h3>
+  <p><strong>Role:</strong> a file in the record, such as a lab result or an X-ray.</p>
+  <p><strong>Main fields:</strong> <code>dossier</code>, <code>consultation</code> (optional), <code>type</code>, <code>nomFichier</code>, <code>chemin</code>, <code>dateAjout</code></p>
+  <p class="say">"The file itself is on the server's disk. The database only keeps its name and path."</p>
+</article>
+
+<h2>Prescription</h2>
+
+<article id="medicament">
+  <h3>Medicament <small>table medicament</small></h3>
+  <p><strong>Role:</strong> the catalogue of medicines, managed by the administrator.</p>
+  <p><strong>Main fields:</strong> <code>denomination</code>, <code>forme</code>, <code>dosage</code></p>
+  <p class="say">"The doctor chooses from this list instead of typing names, which avoids spelling mistakes."</p>
+</article>
+
+<article id="ordonnance">
+  <h3>Ordonnance <small>table ordonnance</small></h3>
+  <p><strong>Role:</strong> a digital prescription issued after a consultation.</p>
+  <p><strong>Main fields:</strong> <code>numero</code>, <code>consultation</code>, <code>dateEmission</code>, <code>dateValidite</code>, <code>statut</code>, <code>signatureHash</code>, <code>lignes</code></p>
+  <p><strong>Methods:</strong> <code>addLigne()</code>, <code>annuler()</code></p>
+  <p class="say">"It is never modified, only cancelled. The SHA-256 fingerprint shows if someone changed its content."</p>
+</article>
+
+<article id="ligne">
+  <h3>LigneOrdonnance <small>table ligne_ordonnance</small></h3>
+  <p><strong>Role:</strong> one medicine inside a prescription, with how to take it.</p>
+  <p><strong>Main fields:</strong> <code>ordonnance</code>, <code>medicament</code>, <code>posologie</code>, <code>dureeJours</code>, <code>quantite</code>, <code>instructions</code></p>
+  <p class="say">"A prescription and a medicine are many-to-many with extra information, so it needs its own class."</p>
+</article>
+
+<h2 id="enums">Enums (fixed lists of values)</h2>
+<div class="table"><table>
+  <tr><th>Enum</th><th>Values</th></tr>
+  <tr><td><code>Role</code></td><td>PATIENT, MEDECIN, ADMIN</td></tr>
+  <tr><td><code>Sexe</code></td><td>F, M</td></tr>
+  <tr><td><code>StatutRdv</code></td><td>PLANIFIE, CONFIRME, EN_COURS, TERMINE, ANNULE, ABSENT</td></tr>
+  <tr><td><code>StatutAttente</code></td><td>EN_ATTENTE, APPELE, EN_CONSULTATION, TERMINE, ABANDON</td></tr>
+  <tr><td><code>StatutOrdonnance</code></td><td>EMISE, ANNULEE</td></tr>
+  <tr><td><code>TypeDocument</code></td><td>ANALYSE, IMAGERIE, COMPTE_RENDU, AUTRE</td></tr>
+</table></div>
+<p>The folder also has <code>TransitionInvalideException</code>. It is not an entity: it is the error thrown when a status change is not allowed.</p>
+
+<h2>The annotations, in one sentence each</h2>
+<div class="table"><table>
+  <tr><th>Annotation</th><th>What to say</th></tr>
+  <tr><td><code>@Entity</code></td><td>This class is saved in the database.</td></tr>
+  <tr><td><code>@Table</code></td><td>The name of its table.</td></tr>
+  <tr><td><code>@Id</code></td><td>The primary key.</td></tr>
+  <tr><td><code>@GeneratedValue</code></td><td>The database gives the id.</td></tr>
+  <tr><td><code>@Column</code></td><td>Details of a column: name, length, required, unique.</td></tr>
+  <tr><td><code>@ManyToOne</code></td><td>Many of these point to one of the other.</td></tr>
+  <tr><td><code>@OneToOne</code></td><td>One points to exactly one.</td></tr>
+  <tr><td><code>@OneToMany</code></td><td>One has a list of the others.</td></tr>
+  <tr><td><code>@JoinColumn</code></td><td>The foreign key column.</td></tr>
+  <tr><td><code>@Enumerated(EnumType.STRING)</code></td><td>Save the enum's name, not its position.</td></tr>
+  <tr><td><code>@Inheritance(JOINED)</code></td><td>One table per class, joined by the id.</td></tr>
+</table></div>
+
+</main>
+</body>
+</html>
