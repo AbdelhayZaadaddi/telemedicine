@@ -74,7 +74,7 @@ text(71.7, 700, "Réalisé par :", lab)
 text(71.7, 722, "Abdelhay ZAADADDI", val)
 text(71.7, 744, "Oussama CHECKROUN", val)
 text(71.7, 782, "Encadré par :", lab)
-text(71.7, 806, "................................................", val)
+text(71.7, 806, "Pr. Hanae SBAI", val)
 
 img.save(OUT, dpi=(300, 300))
 print(OUT, img.size)

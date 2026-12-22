@@ -411,6 +411,10 @@ body {
     text-align: right;
     white-space: nowrap;
 }
+/* Space between two buttons side by side (e.g. "Reporter" and "Annuler") */
+.table .actions .btn + .btn {
+    margin-left: 8px;
+}
 
 /* Small buttons (inside a table row) and the red "delete" button */
 .btn-small {

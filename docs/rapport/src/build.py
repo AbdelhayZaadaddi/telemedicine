@@ -31,7 +31,7 @@ for t_ in ["À nos chers parents,", "pour leurs sacrifices, leur patience et leu
     R.p(t_, align=C, size=14, italic=True, space_after=2)
 R.front_title("Remerciements")
 for t_ in ["Avant tout, nous remercions Dieu le Tout-Puissant de nous avoir donné la force et la patience d'accomplir ce travail.",
-           "Nous remercions notre encadrant pour sa disponibilité et ses conseils tout au long de ce projet.",
+           "Nous remercions Pr. Hanae SBAI, qui a encadré ce projet, pour sa disponibilité et ses conseils tout au long de ce travail.",
            "Nous adressons nos remerciements au corps professoral et administratif de l'École Marocaine des Sciences de l'Ingénieur pour la qualité de la formation, ainsi qu'aux membres du jury qui ont accepté d'évaluer ce travail."]:
     R.p(t_, align=C, size=14, italic=True, space_after=8)
 R.br()
