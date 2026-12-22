@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Télémédecine — the service folder</title>
+<style>
+  :root { --green: #2f6f62; --soft: #e4f0ed; --ink: #1f2933; --grey: #6b7280; --bg: #f5f6f8; --line: #e2e5e9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--green); color: #fff; padding: 36px 20px; text-align: center; }
+  header h1 { margin: 0; font-size: 32px; }
+  header p { margin: 6px 0 0; opacity: .9; }
+  main { max-width: 900px; margin: 0 auto; padding: 0 16px 50px; }
+  h2 { margin: 36px 0 12px; border-bottom: 3px solid var(--green); padding-bottom: 4px; }
+  article { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin-bottom: 14px; scroll-margin-top: 10px; }
+  article h3 { margin: 0; color: var(--green); font-size: 21px; }
+  article h3 small { color: var(--grey); font-weight: normal; font-size: 14px; }
+  article p { margin: 6px 0; }
+  .say { background: var(--soft); border-radius: 8px; padding: 8px 12px; }
+  .index a { display: inline-block; background: #fff; border: 1px solid var(--green); color: var(--green); border-radius: 20px; padding: 3px 13px; margin: 3px; text-decoration: none; font-size: 14px; }
+  .table { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; background: #fff; }
+  th, td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  code { font-family: Menlo, Consolas, monospace; font-size: 13.5px; background: var(--soft); padding: 1px 4px; border-radius: 4px; }
+  pre { background: #1f2933; color: #e5e7eb; border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+  .flow { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>The <code style="background:rgba(255,255,255,.2);color:#fff">service</code> folder</h1>
+  <p>The business rules: who may do what, and what is valid.</p>
+</header>
+
+<main>
+
+<p class="index">
+  <a href="#disposervice">Appointments</a><a href="#salleservice">Waiting room</a><a href="#consultservice">Record</a><a href="#ordservice">Prescription</a><a href="#inscription">Accounts</a><a href="#adminuser">Admin</a>
+</p>
+
+<h2>What is a service?</h2>
+<p>The services are the <strong>brain</strong> of the application. They contain the <strong>business rules</strong>: who may do what, what is valid, what happens next. The other layers stay simple:</p>
+<div class="flow"><pre>Page or REST resource   →   Service (the rules)   →   Repository (the database)
+   only shows / receives        decides, checks              only reads / writes</pre></div>
+<p>The folder has 32 files in 6 packages, one per module of the project.</p>
+
+<h2>The pattern every service follows</h2>
+<pre>@ApplicationScoped                          // one shared instance
+@Transactional                              // each method = one transaction
+public class XxxService {
+    @Inject private CurrentUser currentUser;        // who is asking
+    @Inject private XxxRepository xxxRepository;    // the database
+
+    public void faireQuelqueChose(Long id) {
+        currentUser.exigerPatient();                // 1. the right role?
+        Xxx x = xxxRepository.findById(id);
+        if (x == null) throw new IllegalArgumentException("...");              // 2. does it exist? (400)
+        if (!x.getPatient().getId().equals(currentUser.getId()))
+            throw new AccesRefuseException("...");                              // 3. is it mine? (403)
+        x.faire();                                  // 4. the change
+    }
+}</pre>
+<ul>
+  <li><strong>@Transactional:</strong> everything in a method is saved together or not at all. An exception cancels it (rollback).</li>
+  <li><strong>Managed objects:</strong> an entity loaded inside the transaction and then modified is <strong>saved automatically</strong> at the end. That is why many methods have no "save" call.</li>
+  <li><strong>Two kinds of exceptions:</strong> <code>IllegalArgumentException</code> = a rule is broken (400); <code>AccesRefuseException</code> = not allowed (403). The REST mappers and the pages turn them into messages.</li>
+  <li><strong>Read inside the transaction:</strong> some data is read in the service, because the page is drawn after the transaction ends.</li>
+</ul>
+
+<h2>All the files</h2>
+<div class="table"><table>
+  <tr><th>Package</th><th>Services (with rules)</th><th>Helpers (records, exceptions, calculations)</th></tr>
+  <tr><td><code>rendezvous</code></td><td>DisponibiliteService, RechercheMedecinService, CreneauService, RendezVousService, AgendaService</td><td>CalculCreneaux, Creneau, LigneAgenda, CreneauPrisException</td></tr>
+  <tr><td><code>salleattente</code></td><td>SalleAttenteService</td><td>EtatAttente, LigneAttente, SalleAttenteChangee</td></tr>
+  <tr><td><code>dossier</code></td><td>ConsultationService, DossierService, DocumentService</td><td>TypeFichier, FicheDossier, CompteRendu</td></tr>
+  <tr><td><code>ordonnance</code></td><td>OrdonnanceService</td><td>SignatureOrdonnance, ReglesPrescription, PdfOrdonnance, DetailOrdonnance, LigneDemandee, OrdonnanceEmise, PreparationOrdonnance</td></tr>
+  <tr><td><code>utilisateur</code></td><td>InscriptionService, ProfilService</td><td>—</td></tr>
+  <tr><td><code>admin</code></td><td>AdminUtilisateurService, AdminSpecialiteService, AdminMedicamentService</td><td>—</td></tr>
+</table></div>
+
+<h2>Package rendezvous: appointments</h2>
+<article id="disposervice">
+  <h3>DisponibiliteService <small>"Mes disponibilités"</small></h3>
+  <p><strong>Role:</strong> the doctor manages their weekly slots. Used by the page <strong>and</strong> the REST API.</p>
+  <ul>
+    <li><code>mesDisponibilites</code>, <code>ajouter</code>, <code>modifier</code>, <code>supprimer</code>: always on the logged-in doctor.</li>
+    <li><code>trouverLaMienne(id)</code>: loads the slot and refuses it if it belongs to another doctor (403).</li>
+    <li><code>verifierRegles</code>: day between 1 and 7, both times filled, <strong>end after start</strong>, and <strong>no overlap</strong> with another slot of the same day (<code>chevauche</code> in the repository, ignoring the slot being edited).</li>
+    <li><code>modifier</code> only sets the new values: the loaded slot is managed, so it is saved at the end.</li>
+  </ul>
+  <p class="say">"The doctor always comes from currentUser, and an id is checked before use."</p>
+</article>
+<article id="rechservice">
+  <h3>RechercheMedecinService <small>doctor search</small></h3>
+  <p><strong>Role:</strong> what the patient needs to find a doctor.</p>
+  <ul>
+    <li><code>specialites()</code>: the list for the filter.</li>
+    <li><code>rechercher(specialiteId, nom)</code>: a patient only; an empty name becomes <code>null</code>, which means "no filter".</li>
+    <li><code>trouver(id)</code>: an <strong>active</strong> doctor with the specialty read now, or <code>null</code>.</li>
+  </ul>
+</article>
+<article id="calcul">
+  <h3>CalculCreneaux <small>pure calculation</small></h3>
+  <p><strong>Role:</strong> cuts the day into 20-minute slots. <strong>No database, no injection</strong>, so it is easy to test.</p>
+  <ul>
+    <li>For the weekday of the date, every availability is cut every <code>DUREE_MIN = 20</code> minutes. A slot is kept only if it <strong>ends before the end</strong> of the availability.</li>
+    <li>Past slots are removed (<code>debut.isAfter(maintenant)</code>).</li>
+    <li><code>estLibre</code>: a slot is free if <strong>no non-cancelled appointment overlaps it</strong>. Two periods overlap if each starts before the other ends.</li>
+    <li><code>final</code> class + private constructor: it only has a static method, nobody creates an object.</li>
+    <li>Tested by <code>CalculCreneauxTest</code>.</li>
+  </ul>
+  <p class="say">"The calculation is separated from the database, so I can test it with simple lists."</p>
+</article>
+<article id="creneauservice">
+  <h3>CreneauService <small>slots of a doctor</small></h3>
+  <p><strong>Role:</strong> reads the database, then lets <code>CalculCreneaux</code> calculate.</p>
+  <ul>
+    <li><code>creneaux(medecinId, date)</code>: the slots (free and taken) of a doctor on a date. Patient only.</li>
+    <li><code>prochainJourDisponible</code>: looks at the next 60 days (<code>JOURS_MAX</code>) for the first day with a free slot, or <code>null</code>.</li>
+  </ul>
+</article>
+<article id="rdvservice">
+  <h3>RendezVousService <small>the patient's appointments</small></h3>
+  <p><strong>Role:</strong> the most important service of the module.</p>
+  <ul>
+    <li><code>reserver(medecinId, dateHeure, motif)</code>, in order: role patient → data filled (reason up to 255 characters) → doctor exists and is active → <code>verifierCreneau</code> → <code>verifierPatientLibre</code> → create with status PLANIFIE, 20 minutes, and a random video link (<code>UUID</code>).</li>
+    <li><strong>Never trust the browser:</strong> <code>verifierCreneau</code> recalculates the slots and checks that the chosen time really exists, is in the future and is free. Taken → <code>CreneauPrisException</code>.</li>
+    <li><code>verifierPatientLibre</code>: a patient cannot be with two doctors at the same time.</li>
+    <li><strong>Two patients at the same instant:</strong> the database has a unique index on (doctor, date and time). The second <code>create</code> fails with <code>PersistenceException</code>, caught and turned into <code>CreneauPrisException</code>.</li>
+    <li><code>reporter</code>: moves to another free slot of the same doctor. <code>flush()</code> writes immediately, to catch a slot taken at the same instant.</li>
+    <li><code>annuler</code>: the slot becomes free again. <code>trouverLeMienAVenir</code>: exists + is mine + not in the past.</li>
+  </ul>
+  <p class="say">"The slot is checked twice: by the service, and by the database as the last guard."</p>
+</article>
+<article id="agendaservice">
+  <h3>AgendaService <small>the doctor's day</small></h3>
+  <p><strong>Role:</strong> what the doctor sees today.</p>
+  <ul>
+    <li><code>agenda(jour)</code>: the appointments of the day <strong>plus the free slots</strong> (a <code>LigneAgenda</code> with <code>rendezVous = null</code>), sorted by time.</li>
+    <li><code>salleAttente()</code>: the patients waiting today, first arrived first, with how many minutes they have waited.</li>
+    <li><code>confirmer</code>, <code>marquerAbsent</code> (only after the time has passed): the change itself is a method of the entity.</li>
+  </ul>
+</article>
+
+<h2>Package salleattente: virtual waiting room</h2>
+<article id="salleservice">
+  <h3>SalleAttenteService <small>patient side</small></h3>
+  <p><strong>Role:</strong> the patient joins, follows their position and leaves.</p>
+  <ul>
+    <li><code>OUVERTURE_MINUTES = 15</code>: the room opens 15 minutes before the appointment and closes when it ends (<code>estOuverte</code>, static, easy to test).</li>
+    <li><code>rejoindre</code>: the appointment must be <strong>CONFIRME</strong> and the room open. Creates the entry (EN_ATTENTE), or brings back an entry in ABANDON (<code>revenir()</code>). Then fires <code>SalleAttenteChangee</code>.</li>
+    <li><code>etatDe</code>: the position is the place in the doctor's queue (<code>indexOf(entree) + 1</code>); the waiting time is <code>(position - 1) × 20</code> minutes.</li>
+    <li><code>quitter</code> and <code>quitterApresDeconnexion(email)</code>: the second is called by the WebSocket when a patient closes the page.</li>
+    <li><code>monRendezVous</code>: role patient + exists + is mine.</li>
+  </ul>
+  <p class="say">"The service fires an event after each change. It does not know who listens."</p>
+</article>
+
+<h2>Package dossier: medical record</h2>
+<article id="consultservice">
+  <h3>ConsultationService <small>the consultation in 3 steps</small></h3>
+  <p><strong>Role:</strong> the heart of the consultation.</p>
+  <ul>
+    <li><code>appeler</code> (doctor): only <strong>one patient at a time</strong> (<code>estOccupe</code>) → entry APPELE.</li>
+    <li><code>entrer</code> (patient): entry EN_CONSULTATION, appointment <code>demarrer()</code> (EN_COURS) and the <strong>Consultation is created</strong> with the start time.</li>
+    <li><code>terminer</code> (doctor): appointment TERMINE, entry TERMINE, end time saved.</li>
+    <li><code>compteRendu</code> / <code>enregistrerCompteRendu</code>: the diagnosis is <strong>required</strong>; an empty report becomes <code>null</code>.</li>
+    <li><code>dossierDe</code>: if an old account has no record, it is created here.</li>
+    <li>Each step fires <code>SalleAttenteChangee</code>.</li>
+  </ul>
+</article>
+<article id="dossierservice">
+  <h3>DossierService <small>medical records</small></h3>
+  <p><strong>Role:</strong> who can read and change a record.</p>
+  <ul>
+    <li><strong>A doctor only works on patients who have an appointment with them</strong>: <code>monPatient</code> uses <code>existeEntre(doctor, patient)</code>, otherwise 403.</li>
+    <li><code>modifierInfos</code>: blood group must be in the list <code>GROUPES_SANGUINS</code>; empty fields are stored as <code>NULL</code> (<code>vide</code>).</li>
+    <li><code>monDossier()</code>: the patient's own record, read only, <strong>no id from the browser</strong>.</li>
+    <li><code>fiche()</code>: builds a <code>FicheDossier</code> with age, formatted dates and, for each consultation, <code>modifiable</code> = true only for the doctor who held it.</li>
+    <li><code>mesPatients(nom)</code>: the doctor's patients.</li>
+  </ul>
+</article>
+<article id="docservice">
+  <h3>DocumentService <small>medical files</small></h3>
+  <p><strong>Role:</strong> the most careful service for security.</p>
+  <ul>
+    <li><code>ajouter</code> (doctor): the patient must be followed; <strong>5 MB at most</strong>; the format is <strong>recognised by the first bytes</strong> (<code>TypeFichier</code>: PDF, PNG, JPEG), never by the name.</li>
+    <li>Stored on the server's disk under a <strong>random name</strong> (<code>UUID</code>): the name given by the user is never used in a path. The folder is outside the web application, in WildFly's data folder.</li>
+    <li><code>ouvrir</code>: the patient of the record, or a doctor who follows them. <code>normalize()</code> and <code>startsWith(racine())</code> block paths like <code>../</code>.</li>
+    <li><code>nomPropre</code>: keeps the file name only, removes control characters and quotes, at most 200 characters.</li>
+    <li>If the file cannot be written, <code>UncheckedIOException</code> cancels the transaction.</li>
+  </ul>
+  <p class="say">"A file is read only through this service, which checks the rights. No URL reaches the folder directly."</p>
+</article>
+<article id="typefichier">
+  <h3>TypeFichier <small>enum</small></h3>
+  <p><strong>Role:</strong> the accepted formats.</p>
+  <ul>
+    <li>Each value has an extension, a content type and the <strong>signature</strong> (first bytes): <code>%PDF</code>, <code>\x89PNG</code>, <code>FF D8 FF</code> for JPEG.</li>
+    <li><code>reconnaitre(bytes)</code> compares the beginning of the file with each signature, or returns <code>null</code>.</li>
+  </ul>
+</article>
+
+<h2>Package ordonnance: digital prescription</h2>
+<article id="ordservice">
+  <h3>OrdonnanceService <small>prescriptions</small></h3>
+  <p><strong>Role:</strong> writes, signs, shows and cancels prescriptions.</p>
+  <ul>
+    <li><code>preparer</code>: data for the "Nouvelle ordonnance" screen (patient, diagnosis, <strong>allergies</strong> reminder).</li>
+    <li><code>emettre</code>: at least one line → each line is checked (<code>ReglesPrescription</code>) → validity of <code>VALIDITE_JOURS = 30</code> days → number <code>ORD-2026-000001</code> taken <strong>only after the lines are valid</strong> → <code>SignatureOrdonnance.empreinte</code> → saved. An issued prescription is <strong>never modified, only cancelled</strong>.</li>
+    <li><code>maConsultation</code>: the consultation exists (it exists only once started) and belongs to this doctor.</li>
+    <li><code>detail</code>: everything for the page and the PDF. <code>integre</code> compares the fingerprint <strong>computed now</strong> with the saved one.</li>
+    <li><code>accessible</code>: the doctor who wrote it or the patient it is for. <strong>The same answer for "does not exist" and "not yours"</strong>, so nobody can discover which ids exist.</li>
+    <li><code>annuler</code>: only the doctor who wrote it. <code>libelle</code>: "Paracétamol 1 g (Comprimé)".</li>
+  </ul>
+  <p class="say">"Once signed, a prescription is never edited. If someone changes the database, the fingerprint no longer matches and the page warns."</p>
+</article>
+<article id="signature">
+  <h3>SignatureOrdonnance <small>SHA-256 fingerprint</small></h3>
+  <p><strong>Role:</strong> proves that a prescription has not been modified.</p>
+  <ul>
+    <li>It joins into one text: number, doctor, patient, dates and every line (medicine, dosage, days, quantity, instructions), separated by an invisible character.</li>
+    <li>The lines are <strong>sorted</strong> (<code>comparer</code>: by medicine, dosage, duration, quantity) so the text is always the same, whatever order the database returns.</li>
+    <li><code>MessageDigest.getInstance("SHA-256")</code> computes the fingerprint, shown as hexadecimal text.</li>
+    <li>Change one value later and the fingerprint recomputed is different. This is an <strong>integrity check</strong>, not a legal electronic signature.</li>
+    <li>Tested by <code>SignatureOrdonnanceTest</code>.</li>
+  </ul>
+</article>
+<article id="regles">
+  <h3>ReglesPrescription <small>rules of a line</small></h3>
+  <p><strong>Role:</strong> what one line must contain.</p>
+  <ul>
+    <li>Dosage required and at most 200 characters; duration 1 to 365 days; quantity 1 to 100.</li>
+    <li>The error message starts with the medicine name, so the doctor knows which line is wrong.</li>
+    <li>Tested by <code>ReglesPrescriptionTest</code>.</li>
+  </ul>
+</article>
+
+<article id="pdf">
+  <h3>PdfOrdonnance <small>PDF</small></h3>
+  <p><strong>Role:</strong> draws the prescription with the OpenPDF library.</p>
+  <ul>
+    <li>Doctor, specialty and order number; number, patient and dates; one block per medicine; the SHA-256 fingerprint in small print.</li>
+    <li>Prints <strong>ORDONNANCE ANNULÉE</strong> if cancelled, and a warning if the content was modified after the signature.</li>
+    <li>Called by the servlet <code>/ordonnances/pdf</code>, which checks the owner first.</li>
+  </ul>
+</article>
+
+<h2>Package utilisateur: accounts</h2>
+<article id="inscription">
+  <h3>InscriptionService <small>patient sign-up</small></h3>
+  <p><strong>Role:</strong> creates a patient <strong>and</strong> their empty medical record.</p>
+  <ul>
+    <li>One transaction: if one step fails, <strong>nothing is saved</strong>. No patient without a record.</li>
+    <li>Email in lowercase and unique (it is the login). Password stored as a <strong>PBKDF2 hash</strong> (<code>passwordHash.generate</code>), same as the login check.</li>
+    <li>The role is forced to PATIENT and the account to active: a visitor can never choose to become a doctor or an admin.</li>
+  </ul>
+</article>
+<article id="profil">
+  <h3>ProfilService <small>"Mon profil"</small></h3>
+  <p><strong>Role:</strong> the user changes their own information and password.</p>
+  <ul>
+    <li><strong>No method takes a user id</strong>: they always use <code>currentUser.getId()</code>, so nobody can change someone else's profile.</li>
+    <li><code>instanceof Patient patient</code>: address and city only for a patient; fee and biography only for a doctor.</li>
+    <li><code>changerMotDePasse</code> verifies the old password with <code>passwordHash.verify</code>.</li>
+  </ul>
+</article>
+
+<h2>Package admin: administration</h2>
+<article id="adminuser">
+  <h3>AdminUtilisateurService <small>accounts</small></h3>
+  <p><strong>Role:</strong> the administrator manages the users.</p>
+  <ul>
+    <li>Every method starts with <code>exigerAdmin()</code>.</li>
+    <li><code>creerMedecin</code>: <strong>doctors cannot sign up themselves</strong>. Checks the email (format and unique), the order number (unique), the specialty, the fee and the password (8 characters minimum).</li>
+    <li><code>changerActivation</code>: switches an account on and off. <strong>An administrator cannot deactivate themselves.</strong></li>
+    <li><code>reinitialiserMotDePasse</code>; <code>obligatoire</code> checks a required text and its length.</li>
+  </ul>
+</article>
+<article id="adminspec">
+  <h3>AdminSpecialiteService <small>specialties</small></h3>
+  <p><strong>Role:</strong> create, rename and delete.</p>
+  <ul>
+    <li>Name required, 100 characters at most, <strong>unique ignoring case</strong> (<code>existeLibelle</code>).</li>
+    <li>Deleting is refused if doctors have this specialty (<code>estUtilisee</code>).</li>
+  </ul>
+</article>
+<article id="adminmed">
+  <h3>AdminMedicamentService <small>medicines catalogue</small></h3>
+  <p><strong>Role:</strong> create, edit and delete medicines.</p>
+  <ul>
+    <li>The same name + form + dosage cannot exist twice (<code>existe</code>).</li>
+    <li><strong>A medicine already prescribed cannot be changed or deleted</strong> (<code>estPrescrit</code>), because signed prescriptions depend on it. The admin adds a new one instead.</li>
+  </ul>
+</article>
+
+<h2>Small helper classes</h2>
+<p>Most of them are Java <strong>records</strong>: classes that only carry data, so a page can show it easily.</p>
+<div class="table"><table>
+  <tr><th>Class</th><th>What it carries</th></tr>
+  <tr><td><code>Creneau</code></td><td>A time and whether it is free</td></tr>
+  <tr><td><code>LigneAgenda</code></td><td>A row of the agenda: an appointment, or a free slot</td></tr>
+  <tr><td><code>CreneauPrisException</code></td><td>The slot was taken a moment ago (extends <code>IllegalArgumentException</code>)</td></tr>
+  <tr><td><code>EtatAttente</code></td><td>What the patient sees: status, position, waiting time</td></tr>
+  <tr><td><code>LigneAttente</code></td><td>One patient in the doctor's waiting panel</td></tr>
+  <tr><td><code>SalleAttenteChangee</code></td><td>The CDI event "something moved"</td></tr>
+  <tr><td><code>CompteRendu</code></td><td>The report of one consultation</td></tr>
+  <tr><td><code>FicheDossier</code></td><td>Everything a record screen shows, with dates already formatted</td></tr>
+  <tr><td><code>DetailOrdonnance</code></td><td>Everything about one prescription, for the page and the PDF</td></tr>
+  <tr><td><code>LigneDemandee</code></td><td>One line the doctor asks to prescribe</td></tr>
+  <tr><td><code>OrdonnanceEmise</code></td><td>What the screen shows after signing</td></tr>
+  <tr><td><code>PreparationOrdonnance</code></td><td>Data of the "Nouvelle ordonnance" screen</td></tr>
+</table></div>
+
+<h2>Tests</h2>
+<p>The rules that need no database are tested without WildFly: <code>CalculCreneauxTest</code>, <code>SalleAttenteOuvertureTest</code>, <code>ReglesPrescriptionTest</code>, <code>SignatureOrdonnanceTest</code>, <code>NomDeFichierTest</code> and <code>TypeFichierTest</code>. This is why these calculations are in separate classes.</p>
+
+</main>
+</body>
+</html>

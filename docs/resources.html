@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Télémédecine — the resource folder (REST API)</title>
+<style>
+  :root { --green: #2f6f62; --soft: #e4f0ed; --ink: #1f2933; --grey: #6b7280; --bg: #f5f6f8; --line: #e2e5e9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--green); color: #fff; padding: 36px 20px; text-align: center; }
+  header h1 { margin: 0; font-size: 32px; }
+  header p { margin: 6px 0 0; opacity: .9; }
+  main { max-width: 900px; margin: 0 auto; padding: 0 16px 50px; }
+  h2 { margin: 36px 0 12px; border-bottom: 3px solid var(--green); padding-bottom: 4px; }
+  article { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin-bottom: 14px; scroll-margin-top: 10px; }
+  article h3 { margin: 0; color: var(--green); font-size: 21px; }
+  article h3 small { color: var(--grey); font-weight: normal; font-size: 14px; }
+  article p { margin: 6px 0; }
+  .say { background: var(--soft); border-radius: 8px; padding: 8px 12px; }
+  .index a { display: inline-block; background: #fff; border: 1px solid var(--green); color: var(--green); border-radius: 20px; padding: 3px 13px; margin: 3px; text-decoration: none; font-size: 14px; }
+  .table { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; background: #fff; }
+  th, td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  code { font-family: Menlo, Consolas, monospace; font-size: 13.5px; background: var(--soft); padding: 1px 4px; border-radius: 4px; }
+  pre { background: #1f2933; color: #e5e7eb; border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+  .flow { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>The <code style="background:rgba(255,255,255,.2);color:#fff">resource</code> folder</h1>
+  <p>The REST API of the application: the addresses a program can call and how errors are answered.</p>
+</header>
+
+<main>
+
+<p class="index">
+  <a href="#rest">RestApplication</a><a href="#health">HealthResource</a><a href="#dispo">DisponibiliteResource</a><a href="#rdv">RendezVousResource</a>
+  <a href="#dispodto">DisponibiliteDTO</a><a href="#rdvdto">RendezVousDTO</a>
+  <a href="#acces">AccesRefuseMapper</a><a href="#creneau">CreneauPrisMapper</a><a href="#regles">ReglesMetierMapper</a>
+</p>
+
+<h2>What is this folder?</h2>
+<p>The application has two ways to talk to the outside:</p>
+<ul>
+  <li><strong>The pages</strong> (JSF, folder <code>web</code>): what a person sees in the browser.</li>
+  <li><strong>The REST API</strong> (this folder <code>resource</code>): addresses that return JSON, used by JavaScript or other programs. They all start with <code>/telemedicine/api</code>.</li>
+</ul>
+<p>The classes of this folder only handle the HTTP side: read the request, call a service, build the answer. <strong>No business rule is written here</strong>: the rules are in the services.</p>
+
+<h2>The path of a request</h2>
+<div class="flow"><pre>Client  →  POST /api/rendez-vous  {JSON}
+   ↓
+RestApplication            (every address starts with /api)
+   ↓
+RendezVousResource         (@Path: finds the right method, turns the JSON into a Java object)
+   ↓
+RendezVousService          (the business rules)
+   ↓
+answer: RendezVousDTO  →  JSON  (201 Created)
+   or an exception  →  a Mapper  →  JSON error  (400, 403, 409)</pre></div>
+
+<h2>The nine files</h2>
+<div class="table"><table>
+  <tr><th>File</th><th>Kind</th><th>What it does</th></tr>
+  <tr><td><code>RestApplication</code> (parent folder)</td><td>Setup</td><td>Turns on the REST API under <code>/api</code></td></tr>
+  <tr><td><code>HealthResource</code></td><td>Resource</td><td>Says if the application and the database work</td></tr>
+  <tr><td><code>DisponibiliteResource</code></td><td>Resource</td><td>The doctor's weekly slots (list, add, edit, delete)</td></tr>
+  <tr><td><code>RendezVousResource</code></td><td>Resource</td><td>The patient books an appointment</td></tr>
+  <tr><td><code>DisponibiliteDTO</code></td><td>DTO</td><td>The JSON shape of a slot</td></tr>
+  <tr><td><code>RendezVousDTO</code></td><td>DTO</td><td>The JSON shape of an appointment</td></tr>
+  <tr><td><code>AccesRefuseMapper</code></td><td>Mapper</td><td>Access refused → 403</td></tr>
+  <tr><td><code>CreneauPrisMapper</code></td><td>Mapper</td><td>Slot already taken → 409</td></tr>
+  <tr><td><code>ReglesMetierMapper</code></td><td>Mapper</td><td>Business rule broken → 400</td></tr>
+</table></div>
+
+<h2>Setup</h2>
+<article id="rest">
+  <h3>RestApplication <small>package com.auto.telemedicine</small></h3>
+  <p><strong>Role:</strong> turns the REST API on and gives it its starting address.</p>
+  <ul>
+    <li><code>@ApplicationPath("/api")</code>: every REST address starts with <code>/api</code>, so a resource with <code>@Path("/health")</code> answers at <code>/telemedicine/api/health</code>.</li>
+    <li><code>extends Application</code>: this is the class JAX-RS looks for at startup. It is empty because WildFly finds the resources and the mappers by itself.</li>
+  </ul>
+  <pre>@ApplicationPath("/api")
+public class RestApplication extends Application {
+}</pre>
+  <p class="say">"This class is empty on purpose. Its annotation is enough to switch on the API under /api."</p>
+</article>
+
+<h2>Resources: the addresses</h2>
+<p>A <strong>resource</strong> is a class whose methods answer HTTP requests. The annotations say which request each method handles.</p>
+<article id="health">
+  <h3>HealthResource <small>GET /api/health</small></h3>
+  <p><strong>Role:</strong> checks that the application runs and can read the database.</p>
+  <ul>
+    <li><code>@Path("/health")</code>: the address of the class.</li>
+    <li><code>@RequestScoped</code>: a new object for each request (a resource keeps no data between requests).</li>
+    <li><code>@Inject</code> three repositories: patients, doctors, appointments.</li>
+    <li><code>@GET</code> + <code>@Produces(JSON)</code>: answers a GET request with JSON.</li>
+    <li>It counts the rows of the three tables with <code>count()</code> (from <code>GenericRepository</code>). A <code>LinkedHashMap</code> keeps the keys in the order we wrote them.</li>
+    <li>If the database is down, <code>count()</code> fails: that is how it proves the database works.</li>
+  </ul>
+  <pre>{"status":"ok","patients":2,"medecins":2,"rendezVous":3}</pre>
+  <p class="say">"It is a quick test: if it answers ok with the numbers, the server, the datasource and the tables all work."</p>
+</article>
+<article id="dispo">
+  <h3>DisponibiliteResource <small>/api/medecin/disponibilites</small></h3>
+  <p><strong>Role:</strong> lets the logged-in doctor manage their weekly slots. This is the only complete CRUD of the API.</p>
+  <ul>
+    <li><code>@Path("/medecin/disponibilites")</code>: the base address. <code>web.xml</code> reserves <code>/api/medecin/*</code> to the MEDECIN role.</li>
+    <li><code>@Produces</code> and <code>@Consumes</code> (JSON): the class answers in JSON and reads JSON.</li>
+    <li><code>@GET lister()</code>: returns the list of slots, each one converted with <code>DisponibiliteDTO.from</code>.</li>
+    <li><code>@POST ajouter(dto)</code>: the JSON sent by the client becomes a <code>DisponibiliteDTO</code> automatically. Answers <strong>201 Created</strong> with the new slot.</li>
+    <li><code>@PUT @Path("/{id}") modifier(id, dto)</code>: <code>@PathParam("id")</code> takes the number from the address (<code>/disponibilites/3</code>).</li>
+    <li><code>@DELETE @Path("/{id}") supprimer(id)</code>: answers <strong>204 No Content</strong> (done, nothing to send back).</li>
+    <li>Every rule (the slot belongs to this doctor, end after start, no overlap) is in <code>DisponibiliteService</code>. The resource only translates HTTP.</li>
+  </ul>
+  <pre>GET    /api/medecin/disponibilites        → list
+POST   /api/medecin/disponibilites        → add     (201)
+PUT    /api/medecin/disponibilites/{id}   → edit
+DELETE /api/medecin/disponibilites/{id}   → delete   (204)</pre>
+  <p class="say">"One class, four HTTP verbs: GET reads, POST creates, PUT edits, DELETE removes. The service does the real work."</p>
+</article>
+<article id="rdv">
+  <h3>RendezVousResource <small>POST /api/rendez-vous</small></h3>
+  <p><strong>Role:</strong> lets a patient book an appointment through the API.</p>
+  <ul>
+    <li><code>web.xml</code> reserves <code>/api/rendez-vous</code> to the PATIENT role.</li>
+    <li><code>record Demande(medecinId, dateHeure, motif)</code>: a small class inside the resource that describes what the patient sends. JSON becomes a <code>Demande</code> automatically.</li>
+    <li><code>reserver(demande)</code> calls <code>RendezVousService.reserver(...)</code>, where the rules are checked (free slot, patient free, motive).</li>
+    <li>Success: <strong>201 Created</strong> with the appointment as a <code>RendezVousDTO</code>.</li>
+    <li>Failure: the service throws an exception and a mapper builds the answer: 400 (rule broken), 409 (slot taken meanwhile), 403 (not a patient).</li>
+    <li>The patient is never sent in the request: the service takes it from the login (<code>CurrentUser</code>), so nobody can book for someone else.</li>
+  </ul>
+  <pre>POST /api/rendez-vous
+{"medecinId":1,"dateHeure":"2026-12-21T09:00","motif":"Toux"}</pre>
+  <p class="say">"The patient only sends the doctor, the date and the reason. Who the patient is comes from the login, not from the request."</p>
+</article>
+
+<h2>DTOs: the shape of the JSON</h2>
+<p>A <strong>DTO</strong> (Data Transfer Object) is a small class that only carries the values the API shows. Both DTOs here are Java <strong>records</strong>: a short way to write a class that only holds data (Java writes the constructor and the getters).</p>
+<p>Why not send the entity itself? An entity is linked to other entities (an appointment to a doctor and a patient, with their email and password hash). Sending it could <strong>leak data</strong> or loop forever when turned into JSON. A DTO shows only what we choose.</p>
+<article id="dispodto">
+  <h3>DisponibiliteDTO <small>record</small></h3>
+  <p><strong>Role:</strong> one weekly slot, in both directions (sent and received).</p>
+  <ul>
+    <li>Fields: <code>id</code>, <code>jourSemaine</code> (1 = Monday … 7 = Sunday), <code>heureDebut</code>, <code>heureFin</code>.</li>
+    <li><code>static from(Disponibilite d)</code>: converts an entity into a DTO. Static, so it is called without an object: <code>DisponibiliteDTO.from(d)</code>.</li>
+  </ul>
+  <pre>{"id":1,"jourSemaine":1,"heureDebut":"09:00:00","heureFin":"12:00:00"}</pre>
+  <p class="say">"The DTO is the contract of the API: four fields, whatever happens inside the entity."</p>
+</article>
+<article id="rdvdto">
+  <h3>RendezVousDTO <small>record</small></h3>
+  <p><strong>Role:</strong> one appointment, only sent by the API (never received).</p>
+  <ul>
+    <li>Fields: <code>id</code>, <code>medecinId</code>, <code>dateHeure</code>, <code>dureeMin</code>, <code>motif</code>, <code>statut</code>, <code>lienVisio</code>.</li>
+    <li>It sends only the <strong>id</strong> of the doctor (<code>r.getMedecin().getId()</code>), not the whole doctor.</li>
+    <li>The status is sent as text: <code>r.getStatut().name()</code> turns the enum into <code>"PLANIFIE"</code>.</li>
+  </ul>
+  <p class="say">"Instead of the doctor object, the DTO sends the doctor id. The client gets what it needs and nothing private."</p>
+</article>
+
+<h2>Mappers: turning errors into answers</h2>
+<p>A service refuses something by <strong>throwing an exception</strong>. In the REST API nobody catches it, so the client would get a <strong>500 Internal Server Error</strong>, which looks like a crash. An <strong>ExceptionMapper</strong> catches one kind of exception and builds a proper HTTP answer. The three mappers have the same shape:</p>
+<pre>@Provider                                   // WildFly registers it by itself
+public class XxxMapper implements ExceptionMapper&lt;XxxException&gt; {
+    public Response toResponse(XxxException e) {
+        return Response.status(CODE)
+                .type(MediaType.APPLICATION_JSON)
+                .entity(Map.of("erreur", e.getMessage()))   // {"erreur": "..."}
+                .build();
+    }
+}</pre>
+<article id="acces">
+  <h3>AccesRefuseMapper <small>AccesRefuseException → 403 Forbidden</small></h3>
+  <p><strong>Role:</strong> answers "you are not allowed".</p>
+  <ul>
+    <li>Thrown by <code>CurrentUser</code>: not logged in, deactivated account, wrong role ("Réservé aux patients"), or data that is not yours.</li>
+    <li>403 = "I know who you are, but you may not do this".</li>
+  </ul>
+  <p class="say">"The services only throw; this class decides it is a 403."</p>
+</article>
+<article id="creneau">
+  <h3>CreneauPrisMapper <small>CreneauPrisException → 409 Conflict</small></h3>
+  <p><strong>Role:</strong> answers "this slot was taken a moment ago".</p>
+  <ul>
+    <li>Thrown by <code>RendezVousService</code> when the slot is no longer free, including when the database unique index refuses a double booking.</li>
+    <li>409 = "your request is valid, but it clashes with the current data".</li>
+  </ul>
+  <p class="say">"Two patients click the same slot: the first wins, the second receives a 409 and can choose another slot."</p>
+</article>
+<article id="regles">
+  <h3>ReglesMetierMapper <small>IllegalArgumentException → 400 Bad Request</small></h3>
+  <p><strong>Role:</strong> answers "the request breaks a rule" (end before start, empty reason, overlapping slot…).</p>
+  <ul>
+    <li>The services throw <code>IllegalArgumentException</code> with a message for the user.</li>
+    <li>400 = "the request itself is wrong".</li>
+    <li><strong>Which mapper wins?</strong> <code>CreneauPrisException</code> extends <code>IllegalArgumentException</code>, so two mappers could apply. JAX-RS picks the <strong>closest</strong> one: <code>CreneauPrisMapper</code> (409). Every other <code>IllegalArgumentException</code> goes to this mapper (400).</li>
+  </ul>
+  <p class="say">"This is the general case: a broken business rule gives a 400 with the message of the exception."</p>
+</article>
+
+<h2>HTTP codes used</h2>
+<div class="table"><table>
+  <tr><th>Code</th><th>Name</th><th>When</th></tr>
+  <tr><td>200</td><td>OK</td><td>Reading or editing worked</td></tr>
+  <tr><td>201</td><td>Created</td><td>A slot or an appointment was created</td></tr>
+  <tr><td>204</td><td>No Content</td><td>A slot was deleted</td></tr>
+  <tr><td>400</td><td>Bad Request</td><td>A business rule is broken (<code>ReglesMetierMapper</code>)</td></tr>
+  <tr><td>403</td><td>Forbidden</td><td>Access refused (<code>AccesRefuseMapper</code>)</td></tr>
+  <tr><td>409</td><td>Conflict</td><td>Slot already taken (<code>CreneauPrisMapper</code>)</td></tr>
+</table></div>
+
+<h2>The annotations in one table</h2>
+<div class="table"><table>
+  <tr><th>Annotation</th><th>Meaning</th></tr>
+  <tr><td><code>@ApplicationPath</code></td><td>Starting address of the whole API (<code>/api</code>)</td></tr>
+  <tr><td><code>@Path</code></td><td>Address of a class or of a method</td></tr>
+  <tr><td><code>@GET @POST @PUT @DELETE</code></td><td>The HTTP verb handled by a method: read, create, edit, delete</td></tr>
+  <tr><td><code>@PathParam("id")</code></td><td>Takes a value from the address (<code>/3</code>)</td></tr>
+  <tr><td><code>@Produces / @Consumes</code></td><td>Format of the answer / of the request (JSON)</td></tr>
+  <tr><td><code>@RequestScoped</code></td><td>One object per HTTP request</td></tr>
+  <tr><td><code>@Inject</code></td><td>WildFly gives the object (a service or a repository)</td></tr>
+  <tr><td><code>@Provider</code></td><td>Registers a helper class (the mappers) automatically</td></tr>
+</table></div>
+
+</main>
+</body>
+</html>

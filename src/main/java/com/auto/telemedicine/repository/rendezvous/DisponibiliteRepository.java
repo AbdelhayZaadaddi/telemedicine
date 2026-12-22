@@ -24,10 +24,6 @@ public class DisponibiliteRepository extends GenericRepository<Disponibilite, Lo
                 .getResultList();
     }
 
-    // true if [debut, fin] overlaps another slot of the same doctor on the same day.
-    // Two slots overlap when each one starts before the other one ends.
-    // Slots that only touch (09:00-12:00 and 12:00-14:00) do NOT overlap.
-    // idIgnore: the slot being edited (it must not be compared with itself); -1 when adding.
     public boolean chevauche(Long medecinId, Short jourSemaine, LocalTime debut, LocalTime fin, Long idIgnore) {
         Long nombre = em.createQuery(
                         "SELECT COUNT(d) FROM Disponibilite d "

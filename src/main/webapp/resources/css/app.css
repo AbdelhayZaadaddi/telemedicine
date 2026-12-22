@@ -37,6 +37,12 @@ body {
     padding: 24px 16px;
     display: flex;
     flex-direction: column;
+    /* Stays in place when the page scrolls: as tall as the window */
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    align-self: flex-start;
+    overflow-y: auto; /* a scroll bar inside the menu if the window is very small */
 }
 
 .content {

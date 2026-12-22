@@ -6,6 +6,11 @@ with a **PostgreSQL** database (Docker).
 Modules: appointments, virtual waiting room, patient record, digital prescription.
 
 - **The project explained, with screenshots: [docs/presentation.html](docs/presentation.html)** (open it in a browser)
+- The REST API explained (resource folder): [docs/resources.html](docs/resources.html)
+- Authentication, security and roles explained: [docs/authentication.html](docs/authentication.html)
+- The security explained: [docs/security-code.html](docs/security-code.html)
+- The business rules explained (service folder): [docs/services.html](docs/services.html)
+- The waiting room real time explained: [docs/websocket.html](docs/websocket.html)
 - Design: [conception/](conception/)
 - Plans: [plans/](plans/)
 - Folder structure: [docs/project-structure.md](docs/project-structure.md)

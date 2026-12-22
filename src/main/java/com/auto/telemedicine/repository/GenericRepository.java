@@ -10,7 +10,9 @@ import java.util.List;
 // Each repository extends this class, e.g. PatientRepository extends GenericRepository<Patient, Long>.
 public abstract class GenericRepository<T, ID> {
 
-    // WildFly gives us the EntityManager linked to persistence unit telemedicinePU
+    // em is our tool to talk to the database (find, save, update, delete).
+    // We never create it: WildFly gives it to us, already connected to PostgreSQL
+    // through the settings named "telemedicinePU" in persistence.xml.
     @PersistenceContext(unitName = "telemedicinePU")
     protected EntityManager em;
 
@@ -34,13 +36,11 @@ public abstract class GenericRepository<T, ID> {
         return em.createQuery(jpql, Long.class).getSingleResult();
     }
 
-    // Saves a new entity (INSERT)
     public T create(T entity) {
         em.persist(entity);
         return entity;
     }
 
-    // Saves the changes of an existing entity (UPDATE)
     public T update(T entity) {
         return em.merge(entity);
     }

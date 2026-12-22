@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Télémédecine — the websocket folder</title>
+<style>
+  :root { --green: #2f6f62; --soft: #e4f0ed; --ink: #1f2933; --grey: #6b7280; --bg: #f5f6f8; --line: #e2e5e9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--green); color: #fff; padding: 36px 20px; text-align: center; }
+  header h1 { margin: 0; font-size: 32px; }
+  header p { margin: 6px 0 0; opacity: .9; }
+  main { max-width: 900px; margin: 0 auto; padding: 0 16px 50px; }
+  h2 { margin: 36px 0 12px; border-bottom: 3px solid var(--green); padding-bottom: 4px; }
+  article { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin-bottom: 14px; scroll-margin-top: 10px; }
+  article h3 { margin: 0; color: var(--green); font-size: 21px; }
+  article h3 small { color: var(--grey); font-weight: normal; font-size: 14px; }
+  article p { margin: 6px 0; }
+  .say { background: var(--soft); border-radius: 8px; padding: 8px 12px; }
+  .index a { display: inline-block; background: #fff; border: 1px solid var(--green); color: var(--green); border-radius: 20px; padding: 3px 13px; margin: 3px; text-decoration: none; font-size: 14px; }
+  .table { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; background: #fff; }
+  th, td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  code { font-family: Menlo, Consolas, monospace; font-size: 13.5px; background: var(--soft); padding: 1px 4px; border-radius: 4px; }
+  pre { background: #1f2933; color: #e5e7eb; border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+  .flow { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>The <code style="background:rgba(255,255,255,.2);color:#fff">websocket</code> folder</h1>
+  <p>How the waiting room updates by itself, without pressing refresh.</p>
+</header>
+
+<main>
+
+<p class="index">
+  <a href="#endpoint">SalleAttenteEndpoint</a><a href="#connexions">Connexions</a><a href="#depart">Detecting a departure</a><a href="#event">SalleAttenteChangee</a><a href="#js">temps-reel.js</a>
+</p>
+
+<h2>What is a WebSocket?</h2>
+<p>Normally the browser asks and the server answers. The server <strong>cannot start</strong> a conversation. A <strong>WebSocket</strong> is a connection that stays open, so the server can send a message <strong>whenever it wants</strong>.</p>
+<p>The project uses it for the waiting room: when a patient arrives, the doctor's page updates by itself. When the doctor calls the patient, the patient's page changes by itself. Nobody presses "refresh".</p>
+
+<h2>The key design choice</h2>
+<p class="say">The message carries <strong>no data</strong>. The server only says "actualiser" (refresh).</p>
+<p>When a page receives it, the page <strong>reloads its content through the normal way</strong>, with the normal security checks. So even if someone listened to the connection, they would learn nothing about any patient.</p>
+
+<h2>The path of an update</h2>
+<div class="flow"><pre>Patient clicks "Rejoindre la salle d'attente"
+   ↓
+SalleAttenteService.rejoindre()      saves the entry, then  salleChangee.fire(new SalleAttenteChangee())
+   ↓                                  (a CDI event: "something moved")
+the transaction is committed in the database
+   ↓
+Connexions.prevenir()                @Observes(AFTER_SUCCESS): sends the text "actualiser" to every open connection
+   ↓
+temps-reel.js (in each open page)    socket.onmessage → clicks the hidden "actualiser" button
+   ↓
+the page reloads its data            with its own rights, as usual</pre></div>
+
+<h2>The files</h2>
+<article id="endpoint">
+  <h3>SalleAttenteEndpoint <small>websocket/SalleAttenteEndpoint.java</small></h3>
+  <p><strong>Role:</strong> the <strong>door</strong>: the address where the pages connect.</p>
+  <ul>
+    <li><code>@ServerEndpoint("/ws/attente")</code>: the WebSocket address, <code>ws://localhost:8080/telemedicine/ws/attente</code>.</li>
+    <li><code>@OnOpen ouvrir(session)</code>: a page connected → <code>connexions.ajouter(session)</code>.</li>
+    <li><code>@OnClose fermer(session)</code>: a page disconnected → <code>connexions.retirer(session)</code>.</li>
+    <li><code>Session</code> represents one open connection.</li>
+    <li>It never reads messages from the browser: the connection only goes <strong>server → page</strong>.</li>
+    <li><strong>Security:</strong> <code>web.xml</code> reserves <code>/ws/*</code> to logged-in patients and doctors.</li>
+  </ul>
+  <p class="say">"The endpoint is only a door. It records who comes in and who goes out, and Connexions does the rest."</p>
+</article>
+<article id="connexions">
+  <h3>Connexions <small>websocket/Connexions.java</small></h3>
+  <p><strong>Role:</strong> the <strong>list of the open connections</strong>, and the one that sends the messages.</p>
+  <ul>
+    <li><code>@ApplicationScoped</code>: <strong>one</strong> instance for the whole application, because everybody needs the same list.</li>
+    <li><code>Set&lt;Session&gt; sessions = ConcurrentHashMap.newKeySet()</code>: the open connections. This set is <strong>thread-safe</strong>: many users connect and disconnect at the same time.</li>
+    <li><code>ajouter</code> / <code>retirer</code>: add and remove a connection.</li>
+    <li><code>prevenir(@Observes(during = TransactionPhase.AFTER_SUCCESS) SalleAttenteChangee evenement)</code>: runs when the CDI event is fired. <strong>AFTER_SUCCESS</strong> means: only after the database change is <strong>committed</strong>. Without it, a page could reload before the data is saved and show the old state.</li>
+    <li>Inside, it goes through all the sessions: if the connection is open, <code>getAsyncRemote().sendText("actualiser")</code> sends the text without blocking.</li>
+    <li><code>estConnecte(email)</code>: is there still an open connection for this user?</li>
+  </ul>
+  <p class="say">"AFTER_SUCCESS guarantees that the message is only sent when the data is really saved."</p>
+</article>
+<article id="depart">
+  <h3>Detecting that a patient left <small>Connexions.retirer / verifierDepart</small></h3>
+  <p><strong>Role:</strong> if a patient closes the page, they must leave the waiting room, so the doctor does not wait for nobody.</p>
+  <ul>
+    <li>When a connection closes, <code>retirer</code> does <strong>not</strong> decide at once: reloading a page also closes and reopens the connection.</li>
+    <li><code>executor.schedule(() -&gt; verifierDepart(email), 20, SECONDS)</code>: "run <code>verifierDepart(email)</code> in 20 seconds". <code>() -&gt; ...</code> is a lambda: a small piece of code to run later.</li>
+    <li><code>verifierDepart</code>: if the user did <strong>not</strong> reconnect (<code>!estConnecte(email)</code>), the patient really left → <code>salleAttenteService.quitterApresDeconnexion(email)</code> marks the entry ABANDON.</li>
+    <li><code>@Resource ManagedScheduledExecutorService executor</code>: a timer <strong>managed by WildFly</strong>. In an application server we do not create our own threads.</li>
+    <li>The email comes from the closed connection (<code>session.getUserPrincipal()</code>), never from a value sent by a browser.</li>
+  </ul>
+  <p class="say">"I wait 20 seconds before deciding the patient left, because refreshing a page closes the connection for a moment."</p>
+</article>
+<article id="event">
+  <h3>SalleAttenteChangee <small>service/salleattente/SalleAttenteChangee.java</small></h3>
+  <p><strong>Role:</strong> the <strong>CDI event</strong>: an empty record that means "something moved in a waiting room".</p>
+  <ul>
+    <li>Fired with <code>Event&lt;SalleAttenteChangee&gt; salleChangee; salleChangee.fire(new SalleAttenteChangee())</code>.</li>
+    <li>Fired by <code>SalleAttenteService</code> (join, leave, left after disconnection) and <code>ConsultationService</code> (call, enter, end).</li>
+    <li>The services do not know the WebSocket exists. They only say what happened. <code>Connexions</code> listens. This keeps the layers <strong>independent</strong>.</li>
+  </ul>
+  <p class="say">"An event is a message between two classes that do not know each other."</p>
+</article>
+<article id="js">
+  <h3>temps-reel.js <small>webapp/resources/js/temps-reel.js</small></h3>
+  <p><strong>Role:</strong> the browser side: opens the connection and reacts to the message.</p>
+  <ul>
+    <li><code>ecouterSalleAttente(contexte, boutonId)</code> is called by the waiting room and agenda pages.</li>
+    <li><code>new WebSocket(protocole + location.host + contexte + "/ws/attente")</code>: <code>ws://</code>, or <code>wss://</code> if the site uses https.</li>
+    <li><code>socket.onmessage</code>: any message → click the page's "actualiser" button (JSF reloads the data), or reload the page if there is no such button.</li>
+    <li><code>socket.onclose</code>: the server restarted or the network dropped → try again in 3 seconds (<code>setTimeout</code>).</li>
+  </ul>
+  <p class="say">"The page listens. When the server speaks, it reloads its own data."</p>
+</article>
+
+<h2>Why it is built this way</h2>
+<div class="table"><table>
+  <tr><th>Choice</th><th>Reason</th></tr>
+  <tr><td>Message without data</td><td>Nothing medical travels on the connection. The reload applies the normal rights.</td></tr>
+  <tr><td>CDI event instead of a direct call</td><td>The services stay independent from the WebSocket.</td></tr>
+  <tr><td><code>AFTER_SUCCESS</code></td><td>The page never reloads before the data is saved.</td></tr>
+  <tr><td>20 seconds before "left"</td><td>A page reload must not remove the patient from the queue.</td></tr>
+  <tr><td>Managed executor</td><td>WildFly controls the threads (no <code>new Thread</code>).</td></tr>
+  <tr><td>Reconnect after 3 seconds</td><td>The pages keep working after a server restart.</td></tr>
+</table></div>
+
+<h2>Limits</h2>
+<ul>
+  <li>The message goes to <strong>every</strong> open connection, not only to the doctor concerned. That is fine here, because the message is empty and each page reloads only what it is allowed to see.</li>
+  <li>The waiting-room auto-refresh has not been tested in a real browser yet.</li>
+</ul>
+
+</main>
+</body>
+</html>

@@ -21,9 +21,6 @@ public class MedecinRepository extends GenericRepository<Medecin, Long> {
                 .getSingleResult() > 0;
     }
 
-    // Active doctors matching the filters. A null filter is ignored.
-    // The values are always given with setParameter (never glued into the query),
-    // so what the user types cannot change the query (no SQL injection).
     public List<Medecin> rechercher(Integer specialiteId, String nom) {
         // JOIN FETCH: loads the specialty now, because the page displays it
         String jpql = "SELECT m FROM Medecin m JOIN FETCH m.specialite WHERE m.actif = true";

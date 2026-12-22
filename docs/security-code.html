@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Télémédecine — the security folder</title>
+<style>
+  :root { --green: #2f6f62; --soft: #e4f0ed; --ink: #1f2933; --grey: #6b7280; --bg: #f5f6f8; --line: #e2e5e9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--green); color: #fff; padding: 36px 20px; text-align: center; }
+  header h1 { margin: 0; font-size: 32px; }
+  header p { margin: 6px 0 0; opacity: .9; }
+  main { max-width: 900px; margin: 0 auto; padding: 0 16px 50px; }
+  h2 { margin: 36px 0 12px; border-bottom: 3px solid var(--green); padding-bottom: 4px; }
+  article { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin-bottom: 14px; scroll-margin-top: 10px; }
+  article h3 { margin: 0; color: var(--green); font-size: 21px; }
+  article h3 small { color: var(--grey); font-weight: normal; font-size: 14px; }
+  article p { margin: 6px 0; }
+  .say { background: var(--soft); border-radius: 8px; padding: 8px 12px; }
+  .index a { display: inline-block; background: #fff; border: 1px solid var(--green); color: var(--green); border-radius: 20px; padding: 3px 13px; margin: 3px; text-decoration: none; font-size: 14px; }
+  .table { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; background: #fff; }
+  th, td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  code { font-family: Menlo, Consolas, monospace; font-size: 13.5px; background: var(--soft); padding: 1px 4px; border-radius: 4px; }
+  pre { background: #1f2933; color: #e5e7eb; border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+  .flow { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>The <code style="background:rgba(255,255,255,.2);color:#fff">security</code> folder</h1>
+  <p>Who can log in, who can open what, and how each user only sees their own data.</p>
+</header>
+
+<main>
+
+<p class="index">
+  <a href="#config">SecurityConfig</a><a href="#current">CurrentUser</a><a href="#exception">AccesRefuseException</a>
+</p>
+
+<h2>The big idea</h2>
+<p>Security answers two questions, and the project answers each one in a different place:</p>
+<ul>
+  <li><strong>Who are you?</strong> (authentication) → <code>SecurityConfig</code>: the login.</li>
+  <li><strong>What may you do and see?</strong> (authorization) → <code>web.xml</code> for the pages, <code>CurrentUser</code> and the services for the data.</li>
+</ul>
+<p>The folder <code>security</code> has only three classes, but they protect the whole application.</p>
+
+<h2>The three layers of protection</h2>
+<div class="table"><table>
+  <tr><th>Layer</th><th>Where</th><th>What it stops</th></tr>
+  <tr><td>1. The address</td><td><code>web.xml</code> (<code>security-constraint</code>)</td><td>A patient opening <code>/medecin/...</code>, or a visitor opening any private page. Answer: login page, or 403.</td></tr>
+  <tr><td>2. The role</td><td><code>currentUser.exigerPatient()</code>, <code>exigerMedecin()</code>, <code>exigerAdmin()</code> at the top of each service method</td><td>A call that skips the pages (REST, forged request) with the wrong role.</td></tr>
+  <tr><td>3. The owner</td><td>Checks like <code>rdv.getPatient().getId().equals(currentUser.getId())</code> in the services</td><td>A patient changing a number in a request to see <strong>someone else's</strong> data.</td></tr>
+</table></div>
+
+<p>Protecting the pages is <strong>not enough</strong>: that is why layers 2 and 3 exist.</p>
+
+<h2>The login, step by step</h2>
+<div class="flow"><pre>1. A visitor opens /patient/rendez-vous.xhtml
+2. web.xml: this folder needs the PATIENT role  →  not logged in
+3. SecurityConfig: redirect to /login.xhtml (and remember the page wanted)
+4. The user sends email + password
+5. DatabaseIdentityStore: callerQuery reads the password hash of this ACTIVE user
+   PBKDF2 compares the typed password with the hash
+6. groupsQuery reads the role (PATIENT, MEDECIN or ADMIN)
+7. Back to the page wanted. The session is kept in a cookie.</pre></div>
+
+<h2>The files</h2>
+<article id="config">
+  <h3>SecurityConfig <small>security/SecurityConfig.java</small></h3>
+  <p><strong>Role:</strong> the whole login configuration of the application, written only with annotations. The class itself is <strong>empty</strong>.</p>
+  <ul>
+    <li><code>@CustomFormAuthenticationMechanismDefinition</code>: the user logs in with <strong>our own page</strong> <code>login.xhtml</code> (not the grey browser pop-up).</li>
+    <li><code>loginToContinue</code>: an unauthenticated visitor is sent to <code>loginPage</code> and brought back to the page they wanted. <code>errorPage = ""</code>: errors are shown on the login page itself. <code>useForwardToLogin = false</code>: a redirect, so the address in the browser becomes <code>login.xhtml</code>.</li>
+    <li><code>@DatabaseIdentityStoreDefinition</code>: users are checked <strong>in our database</strong>:</li>
+    <li>&nbsp;&nbsp;• <code>dataSourceLookup</code>: the WildFly datasource <code>TelemedicineDS</code>.</li>
+    <li>&nbsp;&nbsp;• <code>callerQuery</code>: <code>SELECT mot_de_passe_hash FROM utilisateur WHERE email = ? AND actif = TRUE</code>. The email is the login. <code>actif = TRUE</code> means a deactivated account cannot log in.</li>
+    <li>&nbsp;&nbsp;• <code>groupsQuery</code>: <code>SELECT role::text ...</code>. It returns the role. <code>::text</code> turns the PostgreSQL enum into text.</li>
+    <li>&nbsp;&nbsp;• <code>hashAlgorithm = Pbkdf2PasswordHash.class</code>: the typed password is hashed and compared with the stored hash. <strong>The password itself is never stored.</strong></li>
+    <li><code>@DeclareRoles</code>: the three roles that exist.</li>
+    <li><code>@ApplicationScoped</code>: only so that WildFly finds the class and reads its annotations.</li>
+  </ul>
+  <p class="say">"There is no login code in the project. I describe how to log in and where the users are, and Jakarta Security does the work."</p>
+</article>
+<article id="current">
+  <h3>CurrentUser <small>security/CurrentUser.java</small></h3>
+  <p><strong>Role:</strong> knows <strong>who is logged in</strong>. It is used by the pages and, above all, by every service.</p>
+  <ul>
+    <li><code>@Named("currentUser")</code>: gives it a name for the pages (<code>#{currentUser.nomComplet}</code>).</li>
+    <li><code>@RequestScoped</code>: one object per HTTP request, so it can never mix two users.</li>
+    <li><code>SecurityContext</code>: the Jakarta Security object that knows the caller and their roles.</li>
+    <li><code>isLoggedIn()</code>, <code>isPatient()</code>, <code>isMedecin()</code>, <code>isAdmin()</code>: ask the security context.</li>
+    <li><code>getUtilisateur()</code>: the principal name is the <strong>email</strong>, so it loads the user with <code>findByEmail</code>. The result is kept in the field <code>utilisateur</code>: the database is read <strong>once per request</strong>, and only if needed.</li>
+    <li><code>getId()</code>: the id of the logged-in user. It throws <code>AccesRefuseException</code> if nobody is logged in or if the account is deactivated: an open session of a deactivated account stops working at the next action.</li>
+    <li><code>exigerPatient()</code>, <code>exigerMedecin()</code>, <code>exigerAdmin()</code>: "I require this role", or an exception. They are the first line of most service methods.</li>
+    <li>The last methods only serve the pages: full name, initials, role label, home page of the role.</li>
+  </ul>
+  <pre>public List&lt;RendezVous&gt; mesRendezVous() {
+    currentUser.exigerPatient();                       // layer 2: the role
+    return rendezVousRepository.findByPatient(currentUser.getId());   // layer 3: my data only
+}</pre>
+  <p class="say">"The id of the user never comes from the browser. It always comes from currentUser.getId(), which comes from the login."</p>
+</article>
+<article id="exception">
+  <h3>AccesRefuseException <small>security/AccesRefuseException.java</small></h3>
+  <p><strong>Role:</strong> the exception thrown when access is refused (wrong role, or data of someone else).</p>
+  <ul>
+    <li><code>extends RuntimeException</code>: unchecked, so no <code>throws</code> everywhere.</li>
+    <li>In a <code>@Transactional</code> method a <code>RuntimeException</code> also <strong>cancels the transaction</strong> (rollback).</li>
+    <li>Who catches it? The REST API: <code>AccesRefuseMapper</code> answers 403. The pages: <code>web.xml</code> sends it to <code>erreur-403.xhtml</code>.</li>
+  </ul>
+  <p class="say">"One exception type means one meaning: the user may not do this."</p>
+</article>
+
+<h2>The configuration files around it</h2>
+<div class="table"><table>
+  <tr><th>File</th><th>What it does</th></tr>
+  <tr><td><code>WEB-INF/web.xml</code></td><td>Reserves each folder to a role: <code>/patient/*</code> and <code>/api/rendez-vous</code> → PATIENT; <code>/medecin/*</code> and <code>/api/medecin/*</code> → MEDECIN; <code>/admin/*</code> → ADMIN; <code>/compte/*</code> → any logged-in user; <code>/ws/*</code>, <code>/documents</code>, <code>/ordonnances/*</code> → patient or doctor. <code>index</code> and <code>login</code> are public.</td></tr>
+  <tr><td><code>web.xml</code> (error pages)</td><td>403 and <code>AccesRefuseException</code> → <code>erreur-403.xhtml</code>; 404 and 500 → <code>erreur.xhtml</code> (never technical details); <code>ViewExpiredException</code> (session ended) → <code>login.xhtml</code>.</td></tr>
+  <tr><td><code>web.xml</code> (session)</td><td><code>tracking-mode COOKIE</code>: the session id stays in a cookie, never in the URL.</td></tr>
+  <tr><td><code>WEB-INF/jboss-web.xml</code></td><td>Tells WildFly to use the security domain <code>other</code>, so that our annotations are used.</td></tr>
+  <tr><td><code>wildfly/setup-security.sh</code></td><td>Run once: sets <code>integrated-jaspi=false</code> on the server, so that Jakarta Security can work.</td></tr>
+</table></div>
+
+<h2>Passwords</h2>
+<ul>
+  <li>Stored as <code>PBKDF2WithHmacSHA256:iterations:salt:hash</code>: a one-way hash with a random salt. Nobody can read the password, not even the administrator.</li>
+  <li><code>InscriptionService</code>, <code>ProfilService</code> and <code>AdminUtilisateurService</code> use the same <code>Pbkdf2PasswordHash</code> as the login, so the hashes match.</li>
+  <li>Changing a password asks for the <strong>old</strong> one first: it protects a session left open on a shared computer.</li>
+</ul>
+
+<h2>Who sees what</h2>
+<div class="table"><table>
+  <tr><th>Data</th><th>Patient</th><th>Doctor</th><th>Admin</th></tr>
+  <tr><td>Own profile</td><td>yes</td><td>yes</td><td>yes</td></tr>
+  <tr><td>Appointments</td><td>own only</td><td>own patients only</td><td>—</td></tr>
+  <tr><td>Medical record</td><td>own (read only)</td><td>patients with an appointment with them</td><td>—</td></tr>
+  <tr><td>Prescriptions</td><td>own</td><td>the ones they wrote</td><td>—</td></tr>
+  <tr><td>Users, specialties, medicines</td><td>—</td><td>—</td><td>yes</td></tr>
+</table></div>
+
+<p>A more general explanation is in <a href="security.md">security.md</a>.</p>
+
+</main>
+</body>
+</html>

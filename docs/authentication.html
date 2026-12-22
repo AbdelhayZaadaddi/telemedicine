@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Télémédecine — authentication, security and roles</title>
+<style>
+  :root { --green: #2f6f62; --soft: #e4f0ed; --ink: #1f2933; --grey: #6b7280; --bg: #f5f6f8; --line: #e2e5e9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--green); color: #fff; padding: 36px 20px; text-align: center; }
+  header h1 { margin: 0; font-size: 32px; }
+  header p { margin: 6px 0 0; opacity: .9; }
+  main { max-width: 900px; margin: 0 auto; padding: 0 16px 50px; }
+  h2 { margin: 36px 0 12px; border-bottom: 3px solid var(--green); padding-bottom: 4px; }
+  article { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin-bottom: 14px; scroll-margin-top: 10px; }
+  article h3 { margin: 0; color: var(--green); font-size: 21px; }
+  article h3 small { color: var(--grey); font-weight: normal; font-size: 14px; }
+  article p { margin: 6px 0; }
+  .say { background: var(--soft); border-radius: 8px; padding: 8px 12px; }
+  .index a { display: inline-block; background: #fff; border: 1px solid var(--green); color: var(--green); border-radius: 20px; padding: 3px 13px; margin: 3px; text-decoration: none; font-size: 14px; }
+  .table { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; background: #fff; }
+  th, td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  code { font-family: Menlo, Consolas, monospace; font-size: 13.5px; background: var(--soft); padding: 1px 4px; border-radius: 4px; }
+  pre { background: #1f2933; color: #e5e7eb; border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+  .flow { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Authentication, security and roles</h1>
+  <p>How a user logs in, how we know what they may do, and how each role gets its own space.</p>
+</header>
+
+<main>
+
+<p class="index">
+  <a href="#roles">The roles</a><a href="#login">Login</a><a href="#signup">Sign-up</a><a href="#pages">Protecting the pages</a><a href="#data">Protecting the data</a><a href="#menu">The menu</a><a href="#logout">Logout</a><a href="#passwords">Passwords</a><a href="#summary">Summary</a>
+</p>
+
+<h2>In one minute</h2>
+<ul>
+  <li><strong>Authentication</strong> = "who are you?" The user types an email and a password; Jakarta Security checks them in the database.</li>
+  <li><strong>Authorization</strong> = "what may you do?" It depends on the user's <strong>role</strong> (PATIENT, MEDECIN or ADMIN).</li>
+  <li>The role is protected in <strong>three places</strong>: the address (<code>web.xml</code>), the role check in each service, and the owner check on every piece of data.</li>
+</ul>
+<p>The details of each class are in <a href="security-code.html">security-code.html</a>. This page explains <strong>how it all works together</strong>.</p>
+
+<h2 id="roles">1. The three roles</h2>
+<p>A role is a label stored in the <code>role</code> column of the <code>utilisateur</code> table. In Java it is the enum <code>Role</code>: <code>PATIENT</code>, <code>MEDECIN</code>, <code>ADMIN</code>. A user has <strong>exactly one</strong> role.</p>
+<div class="table"><table>
+  <tr><th>Role</th><th>Who</th><th>How the account is created</th><th>Home page</th></tr>
+  <tr><td>PATIENT</td><td>Someone who wants a consultation</td><td>They sign up themselves (<code>inscription.xhtml</code>)</td><td><code>/patient/accueil.xhtml</code></td></tr>
+  <tr><td>MEDECIN</td><td>A doctor</td><td><strong>Only the administrator</strong> creates it (<code>AdminUtilisateurService.creerMedecin</code>)</td><td><code>/medecin/accueil.xhtml</code></td></tr>
+  <tr><td>ADMIN</td><td>The administrator</td><td>Created in the database (test data). Nobody can become admin from the application.</td><td><code>/admin/accueil.xhtml</code></td></tr>
+</table></div>
+
+<p class="say">"A patient is the only role that can be created from the public site, and the role is forced to PATIENT by the server. A visitor can never choose to be a doctor or an admin."</p>
+
+<h2 id="login">2. Authentication: the login step by step</h2>
+<div class="flow"><pre>1. The user opens a protected page, for example /medecin/agenda.xhtml
+2. web.xml says this folder needs the role MEDECIN. Nobody is logged in
+   →  Jakarta Security redirects to /login.xhtml (it remembers the page wanted)
+3. The user types email + password and clicks "Se connecter"
+4. LoginBean.login() sends them to Jakarta Security:
+       securityContext.authenticate(request, response, UsernamePasswordCredential(email, password))
+5. The identity store (SecurityConfig) works in the database:
+       callerQuery : takes the password hash of this email, only if the account is active
+       PBKDF2      : hashes the typed password and compares it with the stored hash
+       groupsQuery : reads the role (PATIENT, MEDECIN or ADMIN)
+6. The server creates the session (a cookie) and remembers the email and the role
+7. The user is sent to the page they wanted, or to the home page of their role</pre></div>
+<div class="table"><table>
+  <tr><th>Result of step 4</th><th>What LoginBean does</th></tr>
+  <tr><td><code>SEND_CONTINUE</code></td><td>The user had asked for a protected page: Jakarta Security redirects there by itself. JSF must not answer (<code>responseComplete()</code>).</td></tr>
+  <tr><td><code>SUCCESS</code></td><td>Login from the login page itself: go to the home page of the role (<code>/admin/accueil</code>, <code>/medecin/accueil</code> or <code>/patient/accueil</code>).</td></tr>
+  <tr><td>anything else</td><td>Show "Email ou mot de passe incorrect". The same message for a wrong email and a wrong password, so nobody can find out which emails exist.</td></tr>
+</table></div>
+
+<p><strong>No login code is written by hand.</strong> <code>SecurityConfig</code> only <em>describes</em> the login with annotations (our own page, the database queries, PBKDF2), and Jakarta Security does the work. One server setting is needed once: <code>wildfly/setup-security.sh</code> (<code>integrated-jaspi=false</code>), plus <code>jboss-web.xml</code> (security domain <code>other</code>).</p>
+
+<h2 id="signup">3. Sign-up (patient only)</h2>
+<p><code>InscriptionService.inscrire</code>, in one transaction:</p>
+<ol>
+  <li>The email is put in lowercase and must not exist yet (it is the login).</li>
+  <li>The password is stored only as a <strong>PBKDF2 hash</strong>.</li>
+  <li>The role is set to <code>PATIENT</code> and the account to active <strong>by the server</strong>, never by the form.</li>
+  <li>The patient and their empty medical record are saved together. If one step fails, nothing is saved.</li>
+</ol>
+
+<h2 id="pages">4. Authorization, layer 1: the pages (<code>web.xml</code>)</h2>
+<p>Each folder is reserved to a role, with a <code>security-constraint</code>:</p>
+<div class="table"><table>
+  <tr><th>Address</th><th>Allowed roles</th></tr>
+  <tr><td><code>/patient/*</code>, <code>/api/rendez-vous</code></td><td>PATIENT</td></tr>
+  <tr><td><code>/medecin/*</code>, <code>/api/medecin/*</code></td><td>MEDECIN</td></tr>
+  <tr><td><code>/admin/*</code></td><td>ADMIN</td></tr>
+  <tr><td><code>/compte/*</code> (Mon profil)</td><td>PATIENT, MEDECIN, ADMIN: any logged-in user</td></tr>
+  <tr><td><code>/ws/*</code>, <code>/documents</code>, <code>/ordonnances/*</code></td><td>PATIENT, MEDECIN</td></tr>
+  <tr><td><code>index</code>, <code>login</code>, <code>inscription</code></td><td>Public</td></tr>
+</table></div>
+
+<ul>
+  <li><strong>Not logged in</strong> → sent to the login page.</li>
+  <li><strong>Logged in with the wrong role</strong> → HTTP 403 and our page <code>erreur-403.xhtml</code> (for example a patient typing <code>/admin/utilisateurs.xhtml</code>).</li>
+  <li>The REST API (<code>/api/...</code>) follows the same rule, so it is protected exactly like the pages.</li>
+  <li>The session id lives only in a cookie, never in the address (<code>tracking-mode COOKIE</code>).</li>
+</ul>
+
+<h2 id="data">5. Authorization, layers 2 and 3: the data (services)</h2>
+<p>Protecting the folders is <strong>not enough</strong>. A patient could change a number in a request ("show appointment 12") to read someone else's data, or call a service without going through the page. So every service method does this:</p>
+<div class="flow"><pre>public void annuler(Long rendezVousId) {
+    currentUser.exigerPatient();                                    // layer 2: is the ROLE right?
+    RendezVous rdv = rendezVousRepository.findById(rendezVousId);
+    if (rdv == null) throw new IllegalArgumentException("Rendez-vous introuvable");
+    if (!rdv.getPatient().getId().equals(currentUser.getId()))      // layer 3: is it MINE?
+        throw new AccesRefuseException("Ce rendez-vous ne vous appartient pas");
+    rdv.annuler();
+}</pre></div>
+<p>Four rules make this safe:</p>
+<ol>
+  <li><strong>Never trust a user id sent by the browser.</strong> The logged-in user always comes from <code>currentUser.getId()</code>, which comes from the login.</li>
+  <li><strong>Methods work on "the logged-in user".</strong> For example <code>ProfilService.modifierInfos(...)</code> has no id parameter, so it can only change the profile of the person logged in.</li>
+  <li><strong>When an id is needed</strong> (a doctor opens a record), the service checks that the data belongs to the logged-in user, otherwise <code>AccesRefuseException</code>.</li>
+  <li><strong>A doctor only sees patients who have an appointment with them</strong> (<code>existeEntre(doctor, patient)</code>).</li>
+</ol>
+<div class="table"><table>
+  <tr><th>Data</th><th>Patient</th><th>Doctor</th><th>Admin</th></tr>
+  <tr><td>Own profile</td><td>yes</td><td>yes</td><td>yes</td></tr>
+  <tr><td>Appointments</td><td>own only</td><td>own patients only</td><td>—</td></tr>
+  <tr><td>Waiting room</td><td>own place</td><td>own queue</td><td>—</td></tr>
+  <tr><td>Medical record</td><td>own (read only)</td><td>patients with an appointment with them</td><td>—</td></tr>
+  <tr><td>Prescriptions</td><td>own</td><td>the ones they wrote</td><td>—</td></tr>
+  <tr><td>Users, specialties, medicines</td><td>—</td><td>—</td><td>yes</td></tr>
+</table></div>
+
+<p><strong>What the user sees when it is refused:</strong></p>
+<ul>
+  <li>In a page: <code>AccesRefuseException</code> → <code>erreur-403.xhtml</code> (declared in <code>web.xml</code>).</li>
+  <li>In the REST API: <code>AccesRefuseMapper</code> answers <code>403 {"erreur": "..."}</code>.</li>
+  <li>For a prescription, "does not exist" and "not yours" give the <strong>same answer</strong>, so nobody can discover which ids exist.</li>
+  <li>A deactivated account cannot log in, and an open session is refused at the next action (<code>CurrentUser.getId()</code> checks <code>actif</code>).</li>
+</ul>
+
+<h2 id="menu">6. How each role gets its own menu</h2>
+<p>All pages use the same template, <code>layout.xhtml</code>. The side menu shows <strong>one block per role</strong>, with <code>rendered</code>:</p>
+<div class="flow"><pre>&lt;ui:fragment rendered="#{currentUser.patient}"&gt;  ...patient links...  &lt;/ui:fragment&gt;
+&lt;ui:fragment rendered="#{currentUser.medecin}"&gt;  ...doctor links...   &lt;/ui:fragment&gt;
+&lt;ui:fragment rendered="#{currentUser.admin}"&gt;    ...admin links...    &lt;/ui:fragment&gt;</pre></div>
+<p><code>currentUser</code> is the <code>CurrentUser</code> bean (<code>isPatient()</code>, <code>isMedecin()</code>, <code>isAdmin()</code> ask Jakarta Security). The same bean gives the name, initials and role label shown at the bottom of the menu.</p>
+<p class="say">"Hiding a link is only comfort. The real protection is web.xml and the services: even if someone types the address by hand, they get a 403."</p>
+
+<h2 id="logout">7. Logout</h2>
+<p><code>LoginBean.logout()</code>: <code>request.logout()</code> removes the identity, <code>invalidateSession()</code> destroys the session, then the user goes back to <code>index.xhtml</code>. A form sent after the session expired (<code>ViewExpiredException</code>) sends the user to the login page.</p>
+
+<h2 id="passwords">8. Passwords</h2>
+<ul>
+  <li>Only a <strong>PBKDF2</strong> hash is stored: <code>PBKDF2WithHmacSHA256:iterations:salt:hash</code>. It is one-way, with a random salt. Nobody can read a password, not even the administrator.</li>
+  <li>Sign-up, "Mon profil" and the admin use the same <code>Pbkdf2PasswordHash</code> as the login, so the hashes always match.</li>
+  <li>Changing the password asks for the <strong>old</strong> one first (protects a session left open on a shared computer).</li>
+  <li>The administrator can reset a password (8 characters minimum) and deactivate an account, but <strong>cannot deactivate their own</strong>.</li>
+</ul>
+
+<h2 id="summary">Summary: who protects what</h2>
+<div class="table"><table>
+  <tr><th>Question</th><th>Answer</th><th>Where</th></tr>
+  <tr><td>Who are you?</td><td>Email + password checked in the database</td><td><code>SecurityConfig</code>, <code>LoginBean</code></td></tr>
+  <tr><td>What is your role?</td><td>The <code>role</code> column of the user</td><td><code>groupsQuery</code>, <code>CurrentUser</code></td></tr>
+  <tr><td>May you open this page?</td><td>The folder is reserved to a role</td><td><code>web.xml</code></td></tr>
+  <tr><td>May you do this action?</td><td>The service requires the role</td><td><code>currentUser.exiger...()</code></td></tr>
+  <tr><td>Is this data yours?</td><td>Owner check, id taken from the login</td><td>The services</td></tr>
+  <tr><td>What if it is refused?</td><td>403 page or JSON 403</td><td><code>web.xml</code>, <code>AccesRefuseMapper</code></td></tr>
+</table></div>
+
+<h2>The test accounts</h2>
+<p>All with the password <code>Demo1234</code>: <code>y.idrissi@mail.com</code> and <code>i.tazi@mail.com</code> (patients), <code>k.benali@telemed.ma</code> and <code>s.alaoui@telemed.ma</code> (doctors), <code>admin@telemed.ma</code> (administrator).</p>
+
+</main>
+</body>
+</html>
