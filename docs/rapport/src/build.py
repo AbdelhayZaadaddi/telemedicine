@@ -149,6 +149,7 @@ R.h(2, "3.3 Sécurité")
 R.p("La connexion utilise **Jakarta Security** avec un formulaire. Seuls les comptes actifs sont acceptés et les mots de passe sont conservés sous forme de hachage **PBKDF2**. La sécurité s'applique ensuite à deux niveaux.")
 R.bullets(["**Les pages :** un dossier par rôle (/patient, /medecin, /admin), protégé dans web.xml.",
            "**Les données :** les services utilisent l'utilisateur connecté, jamais un identifiant envoyé par le navigateur, et vérifient le propriétaire avant de répondre."])
+R.p("Il existe trois rôles. Le patient crée seul son compte (le serveur impose le rôle PATIENT) ; le médecin est créé uniquement par l'administrateur ; l'administrateur existe dans la base. Après la connexion, chacun arrive sur l'accueil de son rôle et ne voit que le menu de son rôle. L'adresse racine de l'application ouvre directement la page de connexion.")
 R.p("Exemple : un patient obtient uniquement ses propres rendez-vous, car son identifiant vient de la connexion.")
 R.code("""
 public List<RendezVous> mesRendezVous() {
@@ -160,14 +161,14 @@ R.p("Les documents déposés sont limités aux formats PDF, PNG et JPEG de 5 Mo 
 R.h(2, "3.4 Calcul des créneaux libres")
 R.p("La disponibilité du jour est découpée en créneaux de 20 minutes. Les créneaux passés sont retirés, et ceux qui chevauchent un rendez-vous non annulé sont marqués occupés. Ce calcul n'utilise pas la base, ce qui permet de le tester seul.")
 R.h(2, "3.5 Signature de l'ordonnance")
-R.p("Le numéro, le médecin, le patient, les dates et toutes les lignes, toujours triées dans le même ordre, sont réunis en un texte dont on calcule l'empreinte SHA-256. Recalculer cette empreinte permet de savoir si l'ordonnance a été modifiée. Il s'agit d'un contrôle d'intégrité et non d'une signature électronique légale.")
+R.p("Le numéro, le médecin, le patient, les dates et toutes les lignes, toujours triées dans le même ordre, sont réunis en un texte dont on calcule l'empreinte SHA-256. Recalculer cette empreinte permet de savoir si l'ordonnance a été modifiée. À chaque affichage, l'application recalcule l'empreinte : si elle correspond, la page indique « Contenu vérifié ». Il s'agit d'un contrôle d'intégrité et non d'une signature électronique légale.")
 R.h(2, "3.6 Temps réel")
 R.p("Les pages de la salle d'attente ouvrent une connexion WebSocket. Après chaque changement enregistré, le serveur envoie seulement le message « actualiser » : la page recharge alors ses données avec les contrôles habituels. Aucune donnée médicale ne circule dans ce message.")
 
 # =================================================================== CHAPTER 4
 chapitre("Mise en œuvre")
 R.h(2, "4.1 Interfaces de l'application")
-R.p("Les captures suivantes utilisent des données de test fictives.")
+R.p("Les captures suivantes utilisent des données de test fictives. Le menu latéral reste fixe pendant le défilement de la page.")
 R.p("**Connexion.** Chaque utilisateur est dirigé vers l'accueil correspondant à son rôle.")
 capture("01-connexion.png", "Page de connexion")
 R.p("**Recherche d'un médecin.** Le patient filtre par spécialité, date ou nom.")
@@ -199,6 +200,8 @@ docker compose up -d
 jboss-cli.sh --connect --command="deploy target/telemedicine.war"
 """)
 R.p("L'application est alors accessible à l'adresse http://localhost:8080/telemedicine/.")
+R.h(2, "4.4 Documentation")
+R.p("Le dossier docs contient des pages HTML qui expliquent le projet : présentation avec captures, entités, API REST, sécurité et rôles, règles métier des services et temps réel de la salle d'attente.")
 
 # =================================================================== CONCLUSION
 R.br()

@@ -25,7 +25,7 @@
 
         <!-- Side menu -->
         <aside class="sidebar">
-            <a class="logo" href="#{request.contextPath}/index.xhtml">
+            <a class="logo" href="#{request.contextPath}#{currentUser.loggedIn ? currentUser.homePage : '/login.xhtml'}">
                 <span class="logo-icon">T</span>
                 <span class="logo-text">TéléMed</span>
             </a>

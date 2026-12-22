@@ -119,7 +119,7 @@
 <h2>The configuration files around it</h2>
 <div class="table"><table>
   <tr><th>File</th><th>What it does</th></tr>
-  <tr><td><code>WEB-INF/web.xml</code></td><td>Reserves each folder to a role: <code>/patient/*</code> and <code>/api/rendez-vous</code> → PATIENT; <code>/medecin/*</code> and <code>/api/medecin/*</code> → MEDECIN; <code>/admin/*</code> → ADMIN; <code>/compte/*</code> → any logged-in user; <code>/ws/*</code>, <code>/documents</code>, <code>/ordonnances/*</code> → patient or doctor. <code>index</code> and <code>login</code> are public.</td></tr>
+  <tr><td><code>WEB-INF/web.xml</code></td><td>Reserves each folder to a role: <code>/patient/*</code> and <code>/api/rendez-vous</code> → PATIENT; <code>/medecin/*</code> and <code>/api/medecin/*</code> → MEDECIN; <code>/admin/*</code> → ADMIN; <code>/compte/*</code> → any logged-in user; <code>/ws/*</code>, <code>/documents</code>, <code>/ordonnances/*</code> → patient or doctor. <code>login</code> and <code>inscription</code> are public.</td></tr>
   <tr><td><code>web.xml</code> (error pages)</td><td>403 and <code>AccesRefuseException</code> → <code>erreur-403.xhtml</code>; 404 and 500 → <code>erreur.xhtml</code> (never technical details); <code>ViewExpiredException</code> (session ended) → <code>login.xhtml</code>.</td></tr>
   <tr><td><code>web.xml</code> (session)</td><td><code>tracking-mode COOKIE</code>: the session id stays in a cookie, never in the URL.</td></tr>
   <tr><td><code>WEB-INF/jboss-web.xml</code></td><td>Tells WildFly to use the security domain <code>other</code>, so that our annotations are used.</td></tr>

@@ -57,7 +57,7 @@ public class LoginBean {
         ExternalContext externalContext = FacesContext.getCurrentInstance().getExternalContext();
         ((HttpServletRequest) externalContext.getRequest()).logout();
         externalContext.invalidateSession();
-        return "/index?faces-redirect=true";
+        return "/login?faces-redirect=true";
     }
 
     // Home page of each role

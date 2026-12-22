@@ -20,7 +20,7 @@ Passwords are never stored: only their PBKDF2 hash (`PBKDF2WithHmacSHA256:iterat
 | `/medecin/*` | MEDECIN |
 | `/admin/*` | ADMIN |
 | `/compte/*` | any logged-in user (e.g. Mon profil) |
-| `index`, `login`, `inscription` | everybody |
+| `login`, `inscription` | everybody |
 
 - Not logged in → redirected to the login page.
 - Wrong role → HTTP 403 and the page `erreur-403.xhtml`.

@@ -26,9 +26,13 @@ public class CurrentUser {
     private UtilisateurRepository utilisateurRepository;
 
     private Utilisateur utilisateur; // loaded once per request, only when needed
+    private boolean charge;          // true once we have looked for the user
 
+    // Logged in = the principal matches a user of our database.
+    // (When nobody is logged in, the server can still give a principal named "anonymous":
+    // no user has this email, so it does not count.)
     public boolean isLoggedIn() {
-        return securityContext.getCallerPrincipal() != null;
+        return getUtilisateur() != null;
     }
 
     public boolean isPatient() {
@@ -45,9 +49,12 @@ public class CurrentUser {
 
     // The user from the database (the principal name is the email used to log in)
     public Utilisateur getUtilisateur() {
-        if (utilisateur == null && isLoggedIn()) {
+        if (!charge) {
+            charge = true;
             Principal principal = securityContext.getCallerPrincipal();
-            utilisateur = utilisateurRepository.findByEmail(principal.getName());
+            if (principal != null) {
+                utilisateur = utilisateurRepository.findByEmail(principal.getName());
+            }
         }
         return utilisateur;
     }

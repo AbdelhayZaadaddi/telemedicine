@@ -100,7 +100,7 @@
   <tr><td><code>/admin/*</code></td><td>ADMIN</td></tr>
   <tr><td><code>/compte/*</code> (Mon profil)</td><td>PATIENT, MEDECIN, ADMIN: any logged-in user</td></tr>
   <tr><td><code>/ws/*</code>, <code>/documents</code>, <code>/ordonnances/*</code></td><td>PATIENT, MEDECIN</td></tr>
-  <tr><td><code>index</code>, <code>login</code>, <code>inscription</code></td><td>Public</td></tr>
+  <tr><td><code>login</code>, <code>inscription</code></td><td>Public</td></tr>
 </table></div>
 
 <ul>
@@ -154,7 +154,7 @@
 <p class="say">"Hiding a link is only comfort. The real protection is web.xml and the services: even if someone types the address by hand, they get a 403."</p>
 
 <h2 id="logout">7. Logout</h2>
-<p><code>LoginBean.logout()</code>: <code>request.logout()</code> removes the identity, <code>invalidateSession()</code> destroys the session, then the user goes back to <code>index.xhtml</code>. A form sent after the session expired (<code>ViewExpiredException</code>) sends the user to the login page.</p>
+<p><code>LoginBean.logout()</code>: <code>request.logout()</code> removes the identity, <code>invalidateSession()</code> destroys the session, then the user goes back to <code>login.xhtml</code>. A form sent after the session expired (<code>ViewExpiredException</code>) sends the user to the login page.</p>
 
 <h2 id="passwords">8. Passwords</h2>
 <ul>

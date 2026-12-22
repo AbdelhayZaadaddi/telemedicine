@@ -21,9 +21,9 @@
         <url-pattern>*.xhtml</url-pattern>
     </servlet-mapping>
 
-    <!-- Page shown when opening /telemedicine/ -->
+    <!-- Page shown when opening /telemedicine/: the login page -->
     <welcome-file-list>
-        <welcome-file>index.xhtml</welcome-file>
+        <welcome-file>login.xhtml</welcome-file>
     </welcome-file-list>
 
     <!-- Keep the session id in a cookie, never in the URL -->
@@ -34,7 +34,7 @@
     <!-- ===== Security: each folder is reserved to one role =====
          Not logged in -> sent to login.xhtml (see security/SecurityConfig).
          Logged in with another role -> HTTP 403 (forbidden).
-         Pages outside these folders (index, login) are public. -->
+         Pages outside these folders (login, inscription) are public. -->
     <security-constraint>
         <web-resource-collection>
             <web-resource-name>Patient pages and patient API</web-resource-name>
