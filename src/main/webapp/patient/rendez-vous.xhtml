@@ -29,7 +29,7 @@
                             <td>Dr #{r.medecin.prenom} #{r.medecin.nom}<div class="user-role">#{r.medecin.specialite.libelle}</div></td>
                             <td>#{r.motif}</td>
                             <td><span class="badge #{mesRendezVousBean.classeBadge(r.statut)}">#{mesRendezVousBean.libelle(r.statut)}</span></td>
-                            <td class="actions"><a class="btn btn-small btn-secondary" href="#{r.lienVisio}" target="_blank" rel="noopener">Lien visio</a>
+                            <td class="actions">
                                 <h:link value="Rejoindre la salle d'attente" outcome="/patient/salle-attente" styleClass="btn btn-small"
                                         rendered="#{mesRendezVousBean.jourJ(r)}">
                                     <f:param name="rdv" value="#{r.id}"/>

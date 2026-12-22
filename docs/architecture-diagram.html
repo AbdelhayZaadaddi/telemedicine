@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Télémédecine — architecture</title>
+<style>
+  html, body { margin: 0; background: #fff; }
+  svg { display: block; font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<!-- Architecture of the application, drawn with JavaScript (SVG). Open this page in a browser. -->
+<svg id="d" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const W = 1000, H = 900;
+const GREEN = '#2f6f62', SOFT = '#e4f0ed', INK = '#1f2933', GREY = '#6b7280', BLUE = '#1d4ed8', BLUESOFT = '#e0e9fd',
+      ORANGE = '#b45309', ORSOFT = '#fdf0d8', RED = '#b42318', REDSOFT = '#fde8e6', GRAY2 = '#eef0f3';
+const svg = document.getElementById('d');
+svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+function el(tag, attrs, text) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  svg.appendChild(e);
+  return e;
+}
+function box(x, y, w, h, o = {}) {
+  el('rect', { x, y, width: w, height: h, rx: o.rx ?? 8, fill: o.fill || '#fff', stroke: o.stroke || GREEN,
+    'stroke-width': o.sw || 1.6, 'stroke-dasharray': o.dash || '' });
+}
+function text(x, y, t, o = {}) {
+  el('text', Object.assign({ x, y, 'font-size': 14, fill: INK, 'text-anchor': 'middle' }, o), t);
+}
+// A titled box: title in bold, then lines of text
+function card(x, y, w, h, title, lines, o = {}) {
+  box(x, y, w, h, o);
+  text(x + w / 2, y + 24, title, { 'font-weight': 700, 'font-size': o.ts || 15, fill: o.tc || INK });
+  lines.forEach((l, i) => text(x + w / 2, y + 46 + i * 18, l, { 'font-size': 12.5, fill: GREY }));
+}
+function arrow(pts, o = {}) {
+  const col = o.color || INK;
+  const end = pts[pts.length - 1], prev = pts[pts.length - 2];
+  const len = Math.hypot(prev[0] - end[0], prev[1] - end[1]);
+  const ux = (prev[0] - end[0]) / len, uy = (prev[1] - end[1]) / len, nx = -uy, ny = ux;
+  const head = (p, ux, uy, nx, ny) => el('polygon', {
+    points: `${p[0]},${p[1]} ${p[0] + ux * 12 + nx * 6},${p[1] + uy * 12 + ny * 6} ${p[0] + ux * 12 - nx * 6},${p[1] + uy * 12 - ny * 6}`, fill: col });
+  head(end, ux, uy, nx, ny);
+  if (o.both) {
+    const s = pts[0], n = pts[1], l2 = Math.hypot(n[0] - s[0], n[1] - s[1]);
+    const vx = (n[0] - s[0]) / l2, vy = (n[1] - s[1]) / l2;
+    head(s, vx, vy, -vy, vx);
+  }
+  el('polyline', { points: pts.map(p => p.join(',')).join(' '), fill: 'none', stroke: col, 'stroke-width': 1.8,
+    'stroke-dasharray': o.dash ? '7 5' : '' });
+}
+const note = (x, y, t, o = {}) => el('text', Object.assign({ x, y, 'font-size': 12.5, 'font-style': 'italic', fill: GREY,
+  'text-anchor': 'middle', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke' }, o), t);
+
+// ============ 1. Browser ============
+box(60, 15, 880, 105, { fill: GRAY2, stroke: GREY });
+text(500, 40, 'Navigateur web — patient, médecin ou administrateur', { 'font-weight': 700, 'font-size': 16 });
+card(95, 52, 360, 56, 'Pages JSF (HTML + CSS)', ['formulaires, tableaux, menu selon le rôle'], { fill: '#fff', stroke: GREY, ts: 14 });
+card(545, 52, 360, 56, 'JavaScript', ['temps-reel.js : écoute la salle d\'attente'], { fill: '#fff', stroke: GREY, ts: 14 });
+
+// ============ 2. WildFly ============
+box(25, 205, 950, 505, { fill: '#fafcfb', stroke: GREEN, sw: 2.4, rx: 12 });
+text(45, 232, 'WildFly 42 (Jakarta EE 10)', { 'text-anchor': 'start', 'font-weight': 700, 'font-size': 16, fill: GREEN });
+
+// Layer labels (left)
+const layerLabel = (y, h, t) => {
+  box(40, y, 118, h, { fill: SOFT, stroke: GREEN, sw: 1.2 });
+  const parts = t.split('|');
+  parts.forEach((p, i) => text(99, y + h / 2 + (i - (parts.length - 1) / 2) * 17 + 5, p, { 'font-weight': 700, 'font-size': 13.5, fill: GREEN }));
+};
+layerLabel(250, 112, 'Couche|présentation');
+layerLabel(402, 92, 'Couche|métier');
+layerLabel(536, 112, 'Couche accès|aux données');
+
+// Presentation layer: 3 boxes
+card(175, 250, 195, 112, 'web', ['Beans JSF et servlets', '(JSF, CDI)', 'pages .xhtml, documents'], { fill: BLUESOFT, stroke: BLUE, tc: BLUE });
+card(385, 250, 195, 112, 'resource', ['API REST (JAX-RS)', '/api/... en JSON', '+ les « mappers » d\'erreurs'], { fill: BLUESOFT, stroke: BLUE, tc: BLUE });
+card(595, 250, 195, 112, 'websocket', ['Endpoint /ws/attente', '+ Connexions', 'messages « actualiser »'], { fill: BLUESOFT, stroke: BLUE, tc: BLUE });
+
+// Business layer
+box(175, 402, 615, 92, { fill: ORSOFT, stroke: ORANGE });
+text(482, 426, 'service', { 'font-weight': 700, 'font-size': 15, fill: ORANGE });
+text(482, 446, 'règles de gestion, contrôle du rôle et du propriétaire, transactions (@Transactional)', { 'font-size': 12.5, fill: GREY });
+['rendezvous', 'salleattente', 'dossier', 'ordonnance', 'utilisateur', 'admin'].forEach((n, i) => {
+  box(190 + i * 99, 458, 91, 26, { fill: '#fff', stroke: ORANGE, sw: 1.2, rx: 13 });
+  text(190 + i * 99 + 45.5, 476, n, { 'font-size': 12, fill: INK });
+});
+
+// Data layer
+card(175, 536, 215, 112, 'repository', ['EntityManager, requêtes JPQL', 'GenericRepository', '+ une classe par entité'], { fill: GRAY2, stroke: GREY });
+card(425, 536, 190, 112, 'entity', ['13 classes JPA', '(Hibernate)', 'héritage JOINED'], { fill: GRAY2, stroke: GREY });
+
+// ============ Security bar (right) ============
+box(815, 250, 145, 398, { fill: REDSOFT, stroke: RED });
+text(887, 276, 'security', { 'font-weight': 700, 'font-size': 15, fill: RED });
+text(887, 294, 'Jakarta Security', { 'font-size': 12.5, fill: GREY });
+[['SecurityConfig', 'connexion, PBKDF2'], ['CurrentUser', 'utilisateur et rôle'], ['web.xml', 'dossiers par rôle'], ['AccesRefuse-', 'Exception (403)']].forEach(([a, b], i) => {
+  box(825, 312 + i * 80, 125, 66, { fill: '#fff', stroke: RED, sw: 1.2 });
+  text(887, 337 + i * 80, a, { 'font-weight': 700, 'font-size': 12.5 });
+  text(887, 357 + i * 80, b, { 'font-size': 12, fill: GREY });
+});
+
+// ============ Arrows ============
+// Browser -> presentation (crossing the server border)
+arrow([[300, 120], [300, 250]], { both: true });
+note(300, 168, 'HTTP : pages', { 'text-anchor': 'middle' });
+arrow([[482, 120], [482, 250]], { both: true });
+note(482, 168, 'HTTP + JSON', { 'text-anchor': 'middle' });
+arrow([[692, 120], [692, 250]], { both: true, color: BLUE });
+note(692, 168, 'WebSocket', { 'text-anchor': 'middle', fill: BLUE });
+// presentation -> service
+arrow([[270, 362], [270, 402]]);
+arrow([[482, 362], [482, 402]]);
+arrow([[672, 362], [672, 402]]);
+note(380, 387, 'appels de méthodes', { 'text-anchor': 'middle' });
+// CDI event: service -> websocket (dashed, going up)
+arrow([[742, 402], [742, 362]], { dash: true, color: BLUE });
+note(742, 383, 'événement CDI', { 'text-anchor': 'middle', fill: BLUE, 'font-size': 11.5 });
+// service -> repository, repository -> entity
+arrow([[282, 494], [282, 536]]);
+note(340, 520, 'appels', { 'text-anchor': 'start' });
+arrow([[390, 592], [425, 592]], { both: true });
+// security -> pages and services
+arrow([[815, 306], [790, 306]], { dash: true, color: RED });
+arrow([[815, 448], [790, 448]], { dash: true, color: RED });
+
+// ============ 3. External ============
+box(95, 752, 400, 100, { fill: GRAY2, stroke: GREY });
+text(295, 778, 'PostgreSQL 17 (conteneur Docker)', { 'font-weight': 700, 'font-size': 15 });
+text(295, 800, 'base « telemedicine », port 5433', { 'font-size': 12.5, fill: GREY });
+text(295, 818, '13 tables, créées par db/telemedicine.sql', { 'font-size': 12.5, fill: GREY });
+text(295, 836, 'index unique : un seul rendez-vous par médecin et créneau', { 'font-size': 12.5, fill: GREY });
+
+box(560, 752, 340, 100, { fill: GRAY2, stroke: GREY });
+text(730, 778, 'Disque du serveur', { 'font-weight': 700, 'font-size': 15 });
+text(730, 800, 'dossier telemedicine-documents', { 'font-size': 12.5, fill: GREY });
+text(730, 818, 'documents médicaux (PDF, PNG, JPEG)', { 'font-size': 12.5, fill: GREY });
+text(730, 836, 'hors de l\'application web', { 'font-size': 12.5, fill: GREY });
+
+arrow([[282, 648], [282, 752]], { both: true });
+note(300, 738, 'JDBC — datasource TelemedicineDS', { 'text-anchor': 'start' });
+// DocumentService -> disk
+arrow([[700, 494], [700, 752]], { color: ORANGE });
+note(688, 672, 'DocumentService', { 'text-anchor': 'end', fill: ORANGE });
+note(688, 690, 'écrit et lit les fichiers', { 'text-anchor': 'end', fill: ORANGE });
+</script>
+</body>
+</html>

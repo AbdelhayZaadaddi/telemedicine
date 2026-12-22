@@ -23,29 +23,6 @@ R.cover_page(os.path.join(FIG, "garde.png"))
 sec = R.new_section("lowerRoman", 1)
 R.header_footer(sec, "Rapport de projet - Télémédecine")
 
-R.front_title("Dédicace")
-for t_ in ["À nos chers parents,", "pour leurs sacrifices, leur patience et leur soutien.",
-           "À nos frères et sœurs,", "pour leurs encouragements constants.",
-           "À nos amis et camarades de l'EMSI,", "avec qui nous avons partagé ces moments de travail.",
-           "Nous dédions ce modeste travail."]:
-    R.p(t_, align=C, size=14, italic=True, space_after=2)
-R.front_title("Remerciements")
-for t_ in ["Avant tout, nous remercions Dieu le Tout-Puissant de nous avoir donné la force et la patience d'accomplir ce travail.",
-           "Nous remercions Pr. Hanae SBAI, qui a encadré ce projet, pour sa disponibilité et ses conseils tout au long de ce travail.",
-           "Nous adressons nos remerciements au corps professoral et administratif de l'École Marocaine des Sciences de l'Ingénieur pour la qualité de la formation, ainsi qu'aux membres du jury qui ont accepté d'évaluer ce travail."]:
-    R.p(t_, align=C, size=14, italic=True, space_after=8)
-R.br()
-
-R.front_title("Résumé")
-R.p("Ce rapport présente la conception et la réalisation d'une application web de **télémédecine simplifiée**, dans le cadre du module de programmation avancée. Un patient prend rendez-vous avec un médecin, attend dans une salle d'attente virtuelle, puis retrouve son dossier médical et son ordonnance numérique. Le médecin gère ses disponibilités, appelle ses patients, complète le dossier et signe les ordonnances. L'administrateur gère les comptes, les spécialités et les médicaments.")
-R.p("L'application est développée en Jakarta EE 10 (JSF, CDI, JPA, JTA, REST, WebSocket, Jakarta Security), déployée sur WildFly 42, avec une base PostgreSQL 17 exécutée dans Docker.")
-R.p("**Mots clés :** télémédecine, Jakarta EE, WildFly, PostgreSQL, JPA, WebSocket, ordonnance numérique.", italic=True)
-R.front_title("Abstract")
-R.p("This report describes the design and implementation of a **simplified telemedicine** web application. A patient books an appointment with a doctor, waits in a virtual waiting room, then finds their medical record and digital prescription. The doctor manages their availability, calls patients, completes records and signs prescriptions. The administrator manages accounts, specialties and medicines.")
-R.p("The application is built with Jakarta EE 10, deployed on WildFly 42, with a PostgreSQL 17 database running in Docker.")
-R.p("**Keywords:** telemedicine, Jakarta EE, WildFly, PostgreSQL, JPA, WebSocket, digital prescription.", italic=True)
-R.br()
-
 R.front_title("Table des matières")
 R.field(d.add_paragraph(), 'TOC \\o "1-2" \\h \\z \\u', "Clic droit → « Mettre à jour les champs ».")
 R.br()
@@ -59,6 +36,16 @@ gl = [("API REST", "Interface web appelée avec des requêtes HTTP"), ("CDI", "C
       ("WAR", "Web Application Archive : le fichier déployé"),
       ("WebSocket", "Connexion ouverte permettant au serveur d'envoyer des messages")]
 R.table(None, ["Terme", "Signification"], [[f"**{a}**", b] for a, b in gl], widths=[3.5, 12.5])
+R.br()
+
+R.front_title("Résumé")
+R.p("Ce rapport présente la conception et la réalisation d'une application web de **télémédecine simplifiée**, dans le cadre du module de programmation avancée. Un patient prend rendez-vous avec un médecin, attend dans une salle d'attente virtuelle, puis retrouve son dossier médical et son ordonnance numérique. Le médecin gère ses disponibilités, appelle ses patients, complète le dossier et signe les ordonnances. L'administrateur gère les comptes, les spécialités et les médicaments.")
+R.p("L'application est développée en Jakarta EE 10 (JSF, CDI, JPA, JTA, REST, WebSocket, Jakarta Security), déployée sur WildFly 42, avec une base PostgreSQL 17 exécutée dans Docker.")
+R.p("**Mots clés :** télémédecine, Jakarta EE, WildFly, PostgreSQL, JPA, WebSocket, ordonnance numérique.", italic=True)
+R.front_title("Abstract")
+R.p("This report describes the design and implementation of a **simplified telemedicine** web application. A patient books an appointment with a doctor, waits in a virtual waiting room, then finds their medical record and digital prescription. The doctor manages their availability, calls patients, completes records and signs prescriptions. The administrator manages accounts, specialties and medicines.")
+R.p("The application is built with Jakarta EE 10, deployed on WildFly 42, with a PostgreSQL 17 database running in Docker.")
+R.p("**Keywords:** telemedicine, Jakarta EE, WildFly, PostgreSQL, JPA, WebSocket, digital prescription.", italic=True)
 
 # =================================================================== INTRODUCTION
 sec = R.new_section("decimal", 1)
@@ -128,12 +115,12 @@ R.p("Un rendez-vous change d'état selon des règles précises ; toute autre tra
 R.figure("etats.png", "Diagramme d'états d'un rendez-vous", 15.0)
 R.h(2, "2.7 Diagramme de classes")
 R.p("Le modèle compte 13 entités. Patient et Médecin héritent d'Utilisateur : les informations communes sont enregistrées une seule fois.")
-R.figure("classes.png", "Diagramme de classes (entités principales et attributs essentiels)", 12.0)
+R.figure("classes.png", "Diagramme de classes UML des 13 entités", 14.5)
 # =================================================================== CHAPTER 3
 chapitre("Aspects techniques")
 R.h(2, "3.1 Architecture")
 R.p("L'application est un seul fichier WAR déployé sur WildFly. Elle est organisée en couches : chaque couche n'appelle que celle située en dessous.")
-R.figure("architecture.png", "Architecture de l'application", 10.0)
+R.figure("architecture.png", "Architecture de l'application", 13.0)
 R.table("Rôle de chaque paquetage", ["Paquetage", "Rôle"],
         [["web", "Classes reliées aux pages (admin, medecin, patient, commun)"], ["resource", "Adresses REST"],
          ["websocket", "Messages en temps réel de la salle d'attente"], ["service", "Règles de gestion et transactions"],

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Télémédecine — diagramme de classes</title>
+<style>
+  html, body { margin: 0; background: #fff; }
+  svg { display: block; font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<!-- UML class diagram of the 13 entities, drawn with JavaScript (SVG). Open this page in a browser. -->
+<svg id="d" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const W = 1060, H = 1375, LH = 19, HEAD = 30, BW = 220;
+const GREEN = '#2f6f62', SOFT = '#e4f0ed', INK = '#1f2933', GREY = '#6b7280', ENUM = '#6d28d9';
+const ENUMS = {
+  Role: ['PATIENT', 'MEDECIN', 'ADMIN'],
+  Sexe: ['F', 'M'],
+  StatutRdv: ['PLANIFIE', 'CONFIRME', 'EN_COURS', 'TERMINE', 'ANNULE', 'ABSENT'],
+  StatutAttente: ['EN_ATTENTE', 'APPELE', 'EN_CONSULTATION', 'TERMINE', 'ABANDON'],
+  StatutOrdonnance: ['EMISE', 'ANNULEE'],
+  TypeDocument: ['ANALYSE', 'IMAGERIE', 'COMPTE_RENDU', 'AUTRE']
+};
+
+const svg = document.getElementById('d');
+svg.setAttribute('width', W);
+svg.setAttribute('height', H);
+svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+function el(tag, attrs, text) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  svg.appendChild(e);
+  return e;
+}
+function label(x, y, t, o = {}) {
+  el('text', Object.assign({ x, y, 'font-size': 13, fill: INK, 'text-anchor': 'start',
+    stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke' }, o), t);
+}
+
+// ---------- The 13 classes (relations are drawn as lines, so they are not listed as attributes) ----------
+const cls = {
+  Utilisateur: { x: 420, y: 20, attrs: [['id', 'Long'], ['nom', 'String'], ['prenom', 'String'], ['email', 'String'],
+    ['motDePasseHash', 'String'], ['telephone', 'String'], ['role', 'Role'], ['actif', 'boolean'], ['dateCreation', 'LocalDateTime']] },
+  Specialite: { x: 830, y: 20, attrs: [['id', 'Integer'], ['libelle', 'String']] },
+  Patient: { x: 290, y: 310, attrs: [['dateNaissance', 'LocalDate'], ['sexe', 'Sexe'], ['adresse', 'String'], ['ville', 'String']] },
+  Medecin: { x: 550, y: 310, attrs: [['numeroOrdre', 'String'], ['tarif', 'BigDecimal'], ['biographie', 'String']] },
+  Disponibilite: { x: 830, y: 310, attrs: [['id', 'Long'], ['jourSemaine', 'Short'], ['heureDebut', 'LocalTime'], ['heureFin', 'LocalTime']] },
+  DossierMedical: { x: 10, y: 310, attrs: [['id', 'Long'], ['groupeSanguin', 'String'], ['antecedents', 'String'],
+    ['allergies', 'String'], ['traitementsEnCours', 'String'], ['dateCreation', 'LocalDateTime']] },
+  RendezVous: { x: 420, y: 500, attrs: [['id', 'Long'], ['dateHeure', 'LocalDateTime'], ['dureeMin', 'Short'], ['motif', 'String'],
+    ['statut', 'StatutRdv'], ['lienVisio', 'String'], ['dateCreation', 'LocalDateTime']] },
+  SalleAttente: { x: 830, y: 500, attrs: [['id', 'Long'], ['heureArrivee', 'LocalDateTime'], ['heureAppel', 'LocalDateTime'], ['statut', 'StatutAttente']] },
+  Consultation: { x: 420, y: 760, attrs: [['id', 'Long'], ['debut', 'LocalDateTime'], ['fin', 'LocalDateTime'], ['diagnostic', 'String'], ['compteRendu', 'String']] },
+  DocumentMedical: { x: 10, y: 760, attrs: [['id', 'Long'], ['type', 'TypeDocument'], ['nomFichier', 'String'], ['chemin', 'String'], ['dateAjout', 'LocalDateTime']] },
+  Ordonnance: { x: 830, y: 760, attrs: [['id', 'Long'], ['numero', 'String'], ['dateEmission', 'LocalDate'], ['dateValidite', 'LocalDate'],
+    ['statut', 'StatutOrdonnance'], ['signatureHash', 'String']] },
+  LigneOrdonnance: { x: 830, y: 1010, attrs: [['id', 'Long'], ['posologie', 'String'], ['dureeJours', 'Short'], ['quantite', 'Short'], ['instructions', 'String']] },
+  Medicament: { x: 520, y: 1010, attrs: [['id', 'Integer'], ['denomination', 'String'], ['forme', 'String'], ['dosage', 'String']] }
+};
+for (const n in cls) { const c = cls[n]; c.w = BW; c.h = HEAD + c.attrs.length * LH + 8; c.r = c.x + c.w; c.b = c.y + c.h; }
+
+function drawClass(name, c) {
+  el('rect', { x: c.x, y: c.y, width: c.w, height: c.h, fill: '#fff', stroke: GREEN, 'stroke-width': 1.6 });
+  el('rect', { x: c.x, y: c.y, width: c.w, height: HEAD, fill: SOFT, stroke: GREEN, 'stroke-width': 1.6 });
+  el('text', { x: c.x + c.w / 2, y: c.y + 20, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: INK }, name);
+  c.attrs.forEach(([n, t], i) => {
+    const y = c.y + HEAD + 16 + i * LH;
+    const isEnum = t in ENUMS;
+    const e = el('text', { x: c.x + 9, y, 'font-size': 13, fill: INK });
+    e.appendChild(document.createTextNode('- ' + n + ' : '));
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+    s.textContent = t;
+    if (isEnum) { s.setAttribute('fill', ENUM); s.setAttribute('font-style', 'italic'); s.setAttribute('font-weight', '600'); }
+    else s.setAttribute('fill', GREY);
+    e.appendChild(s);
+  });
+}
+
+// ---------- Lines ----------
+// pts: points of the line. start / end: marker at the first / last point.
+//   'arrow'    open arrow  = navigable association (this class holds the reference)
+//   'triangle' hollow triangle = inheritance (extends)
+//   'diamond'  filled diamond  = composition
+function line(pts, start, end, dash) {
+  pts = pts.map(p => p.slice());
+  const ends = [[start, 0, 1], [end, pts.length - 1, pts.length - 2]];
+  for (const [kind, i, j] of ends) {
+    if (!kind) continue;
+    const p = pts[i], q = pts[j];
+    const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const ux = (q[0] - p[0]) / len, uy = (q[1] - p[1]) / len;   // from the tip towards the line
+    const nx = -uy, ny = ux;
+    if (kind === 'arrow') {
+      el('polyline', { points: `${p[0] + ux * 13 + nx * 7},${p[1] + uy * 13 + ny * 7} ${p[0]},${p[1]} ${p[0] + ux * 13 - nx * 7},${p[1] + uy * 13 - ny * 7}`,
+        fill: 'none', stroke: INK, 'stroke-width': 1.6 });
+    } else if (kind === 'triangle') {
+      const a = [p[0] + ux * 18 + nx * 11, p[1] + uy * 18 + ny * 11], b = [p[0] + ux * 18 - nx * 11, p[1] + uy * 18 - ny * 11];
+      el('polygon', { points: `${p[0]},${p[1]} ${a} ${b}`, fill: '#fff', stroke: INK, 'stroke-width': 1.6 });
+      pts[i] = [p[0] + ux * 18, p[1] + uy * 18];
+    } else if (kind === 'diamond') {
+      const m = [p[0] + ux * 11, p[1] + uy * 11], f = [p[0] + ux * 22, p[1] + uy * 22];
+      el('polygon', { points: `${p[0]},${p[1]} ${m[0] + nx * 7},${m[1] + ny * 7} ${f} ${m[0] - nx * 7},${m[1] - ny * 7}`, fill: INK, stroke: INK, 'stroke-width': 1.4 });
+      pts[i] = f;
+    }
+  }
+  const a = { points: pts.map(p => p.join(',')).join(' '), fill: 'none', stroke: INK, 'stroke-width': 1.6 };
+  if (dash) a['stroke-dasharray'] = '6 4';
+  el('polyline', a);
+}
+const mult = (x, y, t, anchor) => label(x, y, t, { 'font-weight': 700, 'text-anchor': anchor || 'start' });
+const verb = (x, y, t, anchor) => label(x, y, t, { 'font-style': 'italic', fill: GREY, 'font-size': 12.5, 'text-anchor': anchor || 'start' });
+
+// ---------- Draw ----------
+for (const n in cls) drawClass(n, cls[n]);
+const { Utilisateur: U, Specialite: S, Patient: P, Medecin: M, Disponibilite: D, DossierMedical: DO, RendezVous: R,
+  SalleAttente: SA, Consultation: CO, DocumentMedical: DM, Ordonnance: O, LigneOrdonnance: L, Medicament: ME } = cls;
+
+// 1. Inheritance: Patient and Medecin extend Utilisateur
+const busY = 285, tipX = U.x + U.w / 2;
+line([[tipX, busY], [tipX, U.b]], null, 'triangle');
+line([[P.x + P.w / 2, P.y], [P.x + P.w / 2, busY], [M.x + M.w / 2, busY], [M.x + M.w / 2, M.y]]);
+verb(tipX + 14, 275, 'hérite de (extends)');
+
+// 2. Patient 1 - * RendezVous (RendezVous holds the reference)
+line([[470, P.b], [470, R.y]], 'arrow', null);
+mult(482, P.b + 18, '1'); verb(478, 466, 'prend'); mult(478, R.y - 8, '*');
+// 3. Medecin 1 - * RendezVous
+line([[600, M.b], [600, R.y]], 'arrow', null);
+mult(612, M.b + 18, '1'); verb(608, 455, 'assure'); mult(608, R.y - 8, '*');
+// 4. Medecin * - 1 Specialite
+line([[720, M.y], [720, 58], [S.x, 58]], null, 'arrow');
+mult(728, M.y - 8, '*'); verb(728, 190, 'exerce'); mult(S.x - 8, 50, '1', 'end');
+// 5. Disponibilite * - 1 Medecin
+line([[D.x, 350], [M.r, 350]], null, 'arrow');
+mult(D.x - 6, 342, '*', 'end'); mult(M.r + 8, 342, '1'); verb((D.x + M.r) / 2, 372, 'définit', 'middle');
+// 6. SalleAttente 0..1 - 1 RendezVous
+line([[SA.x, 540], [R.r, 540]], null, 'arrow');
+mult(SA.x - 6, 532, '0..1', 'end'); mult(R.r + 8, 532, '1'); verb((SA.x + R.r) / 2, 532, 'attend', 'middle');
+// 7. DossierMedical 1 - 1 Patient
+line([[DO.r, 360], [P.x, 360]], null, 'arrow');
+mult(DO.r + 6, 352, '1'); mult(P.x - 6, 352, '1', 'end'); verb((DO.r + P.x) / 2, 380, 'possède', 'middle');
+// 8. Consultation 0..1 - 1 RendezVous
+line([[530, CO.y], [530, R.b]], null, 'arrow');
+mult(538, CO.y - 8, '0..1'); mult(538, R.b + 18, '1'); verb(538, 725, 'donne lieu à');
+// 9. DocumentMedical * - 1 DossierMedical
+line([[60, DM.y], [60, DO.b]], null, 'arrow');
+mult(68, DO.b + 18, '1'); mult(68, DM.y - 8, '*'); verb(68, 620, 'contient');
+// 10. Consultation * - 1 DossierMedical
+line([[CO.x, 790], [350, 790], [350, 690], [180, 690], [180, DO.b]], null, 'arrow');
+mult(188, DO.b + 18, '1'); mult(CO.x - 6, 782, '*', 'end'); verb(188, 580, 'enregistre');
+// 11. DocumentMedical * - 0..1 Consultation
+line([[DM.r, 850], [CO.x, 850]], null, 'arrow');
+mult(DM.r + 6, 842, '*'); mult(CO.x - 6, 842, '0..1', 'end'); verb((DM.r + CO.x) / 2, 870, 'rattaché à', 'middle');
+// 12. Ordonnance * - 1 Consultation
+line([[O.x, 820], [CO.r, 820]], null, 'arrow');
+mult(O.x - 6, 812, '*', 'end'); mult(CO.r + 8, 812, '1'); verb((O.x + CO.r) / 2, 812, 'établie lors de', 'middle');
+// 13. Ordonnance 1 <>-- 1..* LigneOrdonnance (composition)
+const cx = O.x + 110;
+line([[cx, O.b], [cx, L.y]], 'diamond', null);
+mult(cx + 8, O.b + 38, '1'); verb(cx + 8, 970, 'contient'); mult(cx + 8, L.y - 8, '1..*');
+// 14. LigneOrdonnance * - 1 Medicament
+line([[L.x, 1066], [ME.r, 1066]], null, 'arrow');
+mult(L.x - 6, 1058, '*', 'end'); mult(ME.r + 8, 1058, '1'); verb((L.x + ME.r) / 2, 1086, 'prescrit', 'middle');
+
+// ---------- Legend ----------
+const lx = 10, ly = 940, lw = 340, lh = 205;
+el('rect', { x: lx, y: ly, width: lw, height: lh, fill: '#fff', stroke: GREY, 'stroke-width': 1.2, 'stroke-dasharray': '5 4' });
+el('text', { x: lx + 12, y: ly + 22, 'font-size': 14, 'font-weight': 700, fill: INK }, 'Légende');
+const items = [
+  ['triangle', 'Héritage : la classe fille étend la classe mère'],
+  ['diamond', 'Composition : les lignes meurent avec l\'ordonnance'],
+  ['arrow', 'Association : la flèche va vers la classe référencée']
+];
+items.forEach(([k, t], i) => {
+  const y = ly + 52 + i * 38;
+  if (k === 'triangle') line([[lx + 12, y], [lx + 78, y]], null, 'triangle');
+  if (k === 'diamond') line([[lx + 12, y], [lx + 78, y]], 'diamond', null);
+  if (k === 'arrow') line([[lx + 12, y], [lx + 78, y]], null, 'arrow');
+  const parts = t.split(' : ');
+  el('text', { x: lx + 90, y: y - 3, 'font-size': 12.5, 'font-weight': 700, fill: INK }, parts[0]);
+  el('text', { x: lx + 90, y: y + 11, 'font-size': 12, fill: GREY }, parts[1]);
+});
+el('text', { x: lx + 12, y: ly + 176, 'font-size': 12.5, fill: INK }, 'Multiplicités :  1 = un seul   0..1 = zéro ou un');
+el('text', { x: lx + 12, y: ly + 194, 'font-size': 12.5, fill: INK }, '* = plusieurs   1..* = au moins un');
+
+// ---------- Enumerations ----------
+el('text', { x: 10, y: 1178, 'font-size': 14, 'font-weight': 700, fill: INK }, 'Énumérations');
+el('text', { x: 120, y: 1178, 'font-size': 12.5, 'font-style': 'italic', fill: ENUM }, '(les attributs de ce type sont écrits en violet italique dans les classes)');
+let ex = 10;
+for (const name in ENUMS) {
+  const v = ENUMS[name], h = 48 + v.length * LH, w = 165;
+  el('rect', { x: ex, y: 1190, width: w, height: h, fill: '#fff', stroke: ENUM, 'stroke-width': 1.5 });
+  el('rect', { x: ex, y: 1190, width: w, height: 40, fill: '#f1ebfd', stroke: ENUM, 'stroke-width': 1.5 });
+  el('text', { x: ex + w / 2, y: 1204, 'text-anchor': 'middle', 'font-size': 11.5, 'font-style': 'italic', fill: ENUM }, '«enumeration»');
+  el('text', { x: ex + w / 2, y: 1222, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: INK }, name);
+  v.forEach((t, i) => el('text', { x: ex + 10, y: 1190 + 40 + 16 + i * LH, 'font-size': 12.5, fill: INK }, t));
+  ex += w + 10;
+}
+</script>
+</body>
+</html>
